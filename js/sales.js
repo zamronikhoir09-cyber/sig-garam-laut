@@ -75,39 +75,57 @@ window.MarineSales = {
     ];
 
     const productImages = {
-      udang_vaname: "https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?auto=format&fit=crop&w=400&q=80",
-      rajungan: "https://images.unsplash.com/photo-1559742811-822873691df8?auto=format&fit=crop&w=400&q=80",
-      kerapu_cantang: "https://images.unsplash.com/photo-1534482421-64566f976cfa?auto=format&fit=crop&w=400&q=80",
-      cumi_serit: "https://images.unsplash.com/photo-1606851094655-b2593a9af63f?auto=format&fit=crop&w=400&q=80",
-      lorjuk_madura: "https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=400&q=80",
-      tongkol_cakalang: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=400&q=80",
-      lobster_mutiara: "https://images.unsplash.com/photo-1625937286074-9ca519d5d9df?auto=format&fit=crop&w=400&q=80",
-      rumput_laut: "https://images.unsplash.com/photo-1544551763-77ef2d0cfc6c?auto=format&fit=crop&w=400&q=80",
-      garam_k1: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=400&q=80",
-      garam_k2: "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=400&q=80"
+      udang_vaname: "images/menu_udang.jpg",
+      rajungan: "images/menu_rajungan.jpg",
+      kerapu_cantang: "images/menu_kerapu.jpg",
+      cumi_serit: "images/menu_cumi.jpg",
+      lorjuk_madura: "images/menu_lorjuk.jpg",
+      tongkol_cakalang: "images/menu_tongkol.jpg",
+      lobster_mutiara: "images/menu_lobster.jpg",
+      rumput_laut: "images/menu_rumput_laut.jpg",
+      garam_k1: "images/menu_garam.jpg",
+      garam_k2: "images/menu_garam_k2.jpg"
     };
 
     let html = '';
     products.forEach(p => {
-      const imgUrl = productImages[p.id] || "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=400&q=80";
+      const imgUrl = productImages[p.id] || "images/user_profile.jpg";
       html += `
         <div class="glass-card rounded-xl overflow-hidden border border-cyan-500/20 hover:border-cyan-400 transition-all flex flex-col justify-between group shadow-lg">
           <div>
-            <!-- Real Product Photo Header -->
-            <div class="relative h-28 w-full overflow-hidden bg-slate-900">
-              <img src="${imgUrl}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-              <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent"></div>
+            <!-- Real Product Photo: M. Zamroni Khoir A. Memegang Menu Segar -->
+            <div class="relative h-44 w-full overflow-hidden bg-slate-900">
+              <img src="${imgUrl}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.src='images/user_profile.jpg'">
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/25 to-transparent"></div>
+              
+              <!-- Badges -->
               <span class="absolute top-2 left-2 text-xl p-1 rounded-lg bg-slate-950/70 border border-slate-700/60 backdrop-blur-sm shadow">${p.icon}</span>
               <span class="absolute top-2 right-2 px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-950/90 text-cyan-300 border border-cyan-500/40 backdrop-blur-sm shadow">
                 ${p.grade.split(' ')[0]}
               </span>
-              <div class="absolute bottom-1.5 left-2 right-2">
-                <h4 class="font-bold text-white text-xs group-hover:text-cyan-300 transition-colors drop-shadow truncate">${p.shortName || p.name}</h4>
-                <span class="text-[10px] text-cyan-200 drop-shadow">${p.category}</span>
+
+              <!-- Label Menu Segar -->
+              <div class="absolute bottom-2 left-2.5 right-2.5 flex items-end justify-between">
+                <div>
+                  <h4 class="font-extrabold text-white text-sm group-hover:text-cyan-300 transition-colors drop-shadow truncate max-w-[210px]">${p.shortName || p.name}</h4>
+                  <span class="text-[10px] text-cyan-200 drop-shadow">${p.category}</span>
+                </div>
+                <div class="flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-950/90 border border-emerald-500/40 text-[9px] font-bold text-emerald-300 backdrop-blur-sm shadow">
+                  <span>✨</span> <span>Segar</span>
+                </div>
               </div>
             </div>
             
             <div class="p-3">
+              <!-- Penanggung Jawab / Pemegang Hasil Segar -->
+              <div class="flex items-center gap-2 px-2.5 py-1.5 bg-slate-950/80 rounded-lg border border-cyan-500/20 mb-2.5">
+                <img src="images/user_profile.jpg" alt="M. Zamroni Khoir A." class="w-7 h-7 rounded-full object-cover object-top border border-cyan-400 shadow-sm shrink-0">
+                <div class="text-[10px] leading-tight truncate">
+                  <span class="text-white font-bold block truncate">M. Zamroni Khoir A.</span>
+                  <span class="text-cyan-300 text-[9px]">Hasil Tangkapan & Panen Segar</span>
+                </div>
+              </div>
+
               <p class="text-[11px] text-slate-300 line-clamp-2 mb-2 leading-relaxed">${p.description}</p>
               
               <div class="space-y-1 text-[10px] bg-slate-950/60 p-2 rounded border border-slate-800/80 mb-2 font-mono">

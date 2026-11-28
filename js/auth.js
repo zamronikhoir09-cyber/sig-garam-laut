@@ -9,6 +9,24 @@ window.MarineAuth = {
   // Daftar akun resmi yang diizinkan login
   registeredUsers: [
     {
+      username: "zamroni",
+      password: "pamekasan2026",
+      name: "M. Zamroni Khoir A.",
+      role: "Koordinator Sentra Kelautan & KUGAR Pamekasan",
+      agency: "KUGAR & Himpunan Nelayan Branta-Pademawu",
+      badgeColor: "bg-cyan-950 text-cyan-300 border-cyan-500/40",
+      avatar: "images/user_profile.jpg"
+    },
+    {
+      username: "nelayan",
+      password: "madura123",
+      name: "M. Zamroni Khoir A.",
+      role: "Koordinator Koperasi Nelayan & KUGAR",
+      agency: "KUGAR & Himpunan Nelayan Branta-Pademawu",
+      badgeColor: "bg-cyan-950 text-cyan-300 border-cyan-500/40",
+      avatar: "images/user_profile.jpg"
+    },
+    {
       username: "admin",
       password: "pamekasan2026",
       name: "Ir. H. Achmad Syafi'i",
@@ -16,15 +34,6 @@ window.MarineAuth = {
       agency: "Dinas Kelautan & Perikanan Kab. Pamekasan",
       badgeColor: "bg-emerald-950 text-emerald-300 border-emerald-500/40",
       avatar: "👔"
-    },
-    {
-      username: "nelayan",
-      password: "madura123",
-      name: "Pak Mat Sukri",
-      role: "Koordinator Koperasi Nelayan & KUGAR",
-      agency: "KUGAR & Himpunan Nelayan Branta-Pademawu",
-      badgeColor: "bg-cyan-950 text-cyan-300 border-cyan-500/40",
-      avatar: "⚓"
     },
     {
       username: "logistik",
@@ -40,14 +49,17 @@ window.MarineAuth = {
   init: function() {
     console.log("🔐 Menginisialisasi Sistem Autentikasi Kelautan Pamekasan...");
 
-    // Cek sesi login tersimpan di localStorage
+    // Cek sesi login tersimpan di localStorage (Default: M. Zamroni Khoir A.)
     try {
       const saved = localStorage.getItem('sim_garam_auth_user');
       if (saved) {
         this.currentUser = JSON.parse(saved);
+      } else {
+        this.currentUser = { ...this.registeredUsers[0], loginTime: new Date().toLocaleTimeString('id-ID') };
+        localStorage.setItem('sim_garam_auth_user', JSON.stringify(this.currentUser));
       }
     } catch (e) {
-      this.currentUser = null;
+      this.currentUser = { ...this.registeredUsers[0], loginTime: new Date().toLocaleTimeString('id-ID') };
     }
 
     this.bindEvents();
@@ -143,11 +155,15 @@ window.MarineAuth = {
 
     if (this.isLoggedIn()) {
       const u = this.currentUser;
+      const avatarHtml = (u.avatar && (u.avatar.includes('/') || u.avatar.includes('.')))
+        ? `<img src="${u.avatar}" alt="${u.name}" class="w-6 h-6 rounded-full object-cover object-top border border-cyan-400 shadow-sm shrink-0">`
+        : `<span>${u.avatar || '⚓'}</span>`;
+
       authContainer.innerHTML = `
         <div class="flex items-center gap-2">
           <div class="hidden sm:flex flex-col text-right leading-tight">
-            <span class="text-xs font-bold text-white flex items-center justify-end gap-1">
-              <span>${u.avatar}</span> <span>${u.name}</span>
+            <span class="text-xs font-bold text-white flex items-center justify-end gap-1.5">
+              ${avatarHtml} <span>${u.name}</span>
             </span>
             <span class="text-[10px] text-cyan-300 truncate max-w-[170px]">${u.role}</span>
           </div>

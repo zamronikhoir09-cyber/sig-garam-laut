@@ -290,14 +290,28 @@ window.MarineDataTable = {
     const content = document.getElementById('detail-modal-content');
     if (!modal || !content) return;
 
-    const biotaBanner = "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80";
+    const biotaImages = {
+      'BIO-01': 'images/menu_rajungan.jpg',
+      'BIO-02': 'images/menu_udang.jpg',
+      'BIO-03': 'images/menu_kerapu.jpg',
+      'BIO-04': 'images/menu_cumi.jpg',
+      'BIO-05': 'images/menu_lorjuk.jpg'
+    };
+    const biotaBanner = biotaImages[item.code] || "images/user_profile.jpg";
 
     content.innerHTML = `
       <div class="space-y-4">
-        <!-- Photo Banner Sentra Biota Asli -->
-        <div class="relative h-32 w-full rounded-xl overflow-hidden border border-emerald-500/30 shadow-lg">
-          <img src="${biotaBanner}" alt="${item.name}" class="w-full h-full object-cover">
-          <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
+        <!-- Photo Banner: M. Zamroni Khoir A. Memegang Hasil Panen Segar -->
+        <div class="relative h-44 w-full rounded-xl overflow-hidden border border-emerald-500/30 shadow-lg">
+          <img src="${biotaBanner}" alt="${item.name}" class="w-full h-full object-cover" onerror="this.src='images/user_profile.jpg'">
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent"></div>
+          
+          <!-- Badge Pemegang Menu Hasil Segar -->
+          <div class="absolute top-2.5 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-sm border border-emerald-500/40 shadow">
+            <img src="images/user_profile.jpg" alt="M. Zamroni Khoir A." class="w-5 h-5 rounded-full object-cover object-top border border-emerald-400">
+            <span class="text-[10px] font-bold text-emerald-300">M. Zamroni Khoir A. (Panen Segar)</span>
+          </div>
+
           <div class="absolute bottom-2.5 left-3 right-3 flex items-end justify-between">
             <div>
               <div class="flex items-center gap-1.5 mb-1">
