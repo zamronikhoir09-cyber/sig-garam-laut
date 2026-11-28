@@ -2,8 +2,8 @@
 title Push SIG Garam ke GitHub
 cd /d "%~dp0"
 echo ========================================================
-echo   MENGIRIM (PUSH) SIG GARAM KE GITHUB REPOSITORY
-echo   https://github.com/zamronikhoir09-cyber/sig-garam.git
+echo   MENGIRIM (PUSH) SIG KELAUTAN & GARAM KE GITHUB
+echo   https://github.com/zamronikhoir09-cyber/sig-garam-laut.git
 echo ========================================================
 echo.
 
