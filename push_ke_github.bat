@@ -3,7 +3,7 @@ title Push SIG Garam ke GitHub
 cd /d "%~dp0"
 echo ========================================================
 echo   MENGIRIM (PUSH) SIG KELAUTAN & GARAM KE GITHUB
-echo   https://github.com/zamronikhoir09-cyber/sig-garam-laut.git
+echo   https://github.com/zamronikhoir09-cyber/sig-pengolahan-laut-garam.git
 echo ========================================================
 echo.
 
