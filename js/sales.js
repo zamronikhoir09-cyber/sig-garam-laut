@@ -75,27 +75,27 @@ window.MarineSales = {
     ];
 
     const productImages = {
-      udang_vaname: "images/menu_udang.jpg",
-      rajungan: "images/menu_rajungan.jpg",
-      kerapu_cantang: "images/menu_kerapu.jpg",
-      cumi_serit: "images/menu_cumi.jpg",
-      lorjuk_madura: "images/menu_lorjuk.jpg",
-      tongkol_cakalang: "images/menu_tongkol.jpg",
-      lobster_mutiara: "images/menu_lobster.jpg",
-      rumput_laut: "images/menu_rumput_laut.jpg",
-      garam_k1: "images/menu_garam.jpg",
-      garam_k2: "images/menu_garam_k2.jpg"
+      udang_vaname: "images/menu_udang.jpg?v=3.1",
+      rajungan: "images/menu_rajungan.jpg?v=3.1",
+      kerapu_cantang: "images/menu_kerapu.jpg?v=3.1",
+      cumi_serit: "images/menu_cumi.jpg?v=3.1",
+      lorjuk_madura: "images/menu_lorjuk.jpg?v=3.1",
+      tongkol_cakalang: "images/menu_tongkol.jpg?v=3.1",
+      lobster_mutiara: "images/menu_lobster.jpg?v=3.1",
+      rumput_laut: "images/menu_rumput_laut.jpg?v=3.1",
+      garam_k1: "images/menu_garam.jpg?v=3.1",
+      garam_k2: "images/menu_garam_k2.jpg?v=3.1"
     };
 
     let html = '';
     products.forEach(p => {
-      const imgUrl = productImages[p.id] || "images/user_profile.jpg";
+      const imgUrl = productImages[p.id] || "images/user_avatar.jpg?v=3.1";
       html += `
         <div class="glass-card rounded-xl overflow-hidden border border-cyan-500/20 hover:border-cyan-400 transition-all flex flex-col justify-between group shadow-lg">
           <div>
             <!-- Real Product Photo: M. Zamroni Khoir A. Memegang Menu Segar -->
             <div class="relative h-44 w-full overflow-hidden bg-slate-900">
-              <img src="${imgUrl}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.src='images/user_profile.jpg'">
+              <img src="${imgUrl}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.src='images/user_avatar.jpg?v=3.1'">
               <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/25 to-transparent"></div>
               
               <!-- Badges -->
@@ -117,9 +117,9 @@ window.MarineSales = {
             </div>
             
             <div class="p-3">
-              <!-- Penanggung Jawab / Pemegang Hasil Segar -->
+              <!-- Penanggung Jawab / Pemegang Hasil Segar (Foto Wajah M. Zamroni Khoir A.) -->
               <div class="flex items-center gap-2 px-2.5 py-1.5 bg-slate-950/80 rounded-lg border border-cyan-500/20 mb-2.5">
-                <img src="images/user_profile.jpg" alt="M. Zamroni Khoir A." class="w-7 h-7 rounded-full object-cover object-top border border-cyan-400 shadow-sm shrink-0">
+                <img src="images/user_avatar.jpg?v=3.1" alt="M. Zamroni Khoir A." class="w-7 h-7 rounded-full object-cover object-center border border-cyan-400 shadow-sm shrink-0">
                 <div class="text-[10px] leading-tight truncate">
                   <span class="text-white font-bold block truncate">M. Zamroni Khoir A.</span>
                   <span class="text-cyan-300 text-[9px]">Hasil Tangkapan & Panen Segar</span>
@@ -574,8 +574,9 @@ window.MarineSales = {
       esri_pure: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
         maxZoom: 19
       }),
-      osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19
+      osm: L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+        subdomains: ['0', '1', '2', '3'],
+        maxZoom: 20
       }),
       dark: L.layerGroup([
         L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
@@ -660,7 +661,7 @@ window.MarineSales = {
       }, 50);
 
       if (window.MarineApp) {
-        const label = type === 'satellite' ? 'Satelit Maps Asli (Google Hybrid)' : type === 'esri_pure' ? 'Satelit Murni Foto Udara' : type === 'osm' ? 'Peta Jalan OpenStreetMap' : 'Peta Gelap Analitik';
+        const label = type === 'satellite' ? 'Satelit Maps Asli (Google Hybrid)' : type === 'esri_pure' ? 'Satelit Murni Foto Udara' : type === 'osm' ? 'Peta Jalan Google Maps Resmi' : 'Peta Gelap Analitik';
         window.MarineApp.showToast(`Peta pelacakan diubah ke: ${label}`, 'info');
       }
     }

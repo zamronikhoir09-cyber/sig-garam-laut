@@ -291,24 +291,24 @@ window.MarineDataTable = {
     if (!modal || !content) return;
 
     const biotaImages = {
-      'BIO-01': 'images/menu_rajungan.jpg',
-      'BIO-02': 'images/menu_udang.jpg',
-      'BIO-03': 'images/menu_kerapu.jpg',
-      'BIO-04': 'images/menu_cumi.jpg',
-      'BIO-05': 'images/menu_lorjuk.jpg'
+      'BIO-01': 'images/menu_rajungan.jpg?v=3.1',
+      'BIO-02': 'images/menu_udang.jpg?v=3.1',
+      'BIO-03': 'images/menu_kerapu.jpg?v=3.1',
+      'BIO-04': 'images/menu_cumi.jpg?v=3.1',
+      'BIO-05': 'images/menu_lorjuk.jpg?v=3.1'
     };
-    const biotaBanner = biotaImages[item.code] || "images/user_profile.jpg";
+    const biotaBanner = biotaImages[item.code] || "images/user_avatar.jpg?v=3.1";
 
     content.innerHTML = `
       <div class="space-y-4">
         <!-- Photo Banner: M. Zamroni Khoir A. Memegang Hasil Panen Segar -->
         <div class="relative h-44 w-full rounded-xl overflow-hidden border border-emerald-500/30 shadow-lg">
-          <img src="${biotaBanner}" alt="${item.name}" class="w-full h-full object-cover" onerror="this.src='images/user_profile.jpg'">
+          <img src="${biotaBanner}" alt="${item.name}" class="w-full h-full object-cover" onerror="this.src='images/user_avatar.jpg?v=3.1'">
           <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent"></div>
           
-          <!-- Badge Pemegang Menu Hasil Segar -->
+          <!-- Badge Pemegang Menu Hasil Segar (Foto Wajah M. Zamroni Khoir A.) -->
           <div class="absolute top-2.5 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-sm border border-emerald-500/40 shadow">
-            <img src="images/user_profile.jpg" alt="M. Zamroni Khoir A." class="w-5 h-5 rounded-full object-cover object-top border border-emerald-400">
+            <img src="images/user_avatar.jpg?v=3.1" alt="M. Zamroni Khoir A." class="w-6 h-6 rounded-full object-cover object-center border border-emerald-400">
             <span class="text-[10px] font-bold text-emerald-300">M. Zamroni Khoir A. (Panen Segar)</span>
           </div>
 

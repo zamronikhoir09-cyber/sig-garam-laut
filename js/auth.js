@@ -15,7 +15,7 @@ window.MarineAuth = {
       role: "Koordinator Sentra Kelautan & KUGAR Pamekasan",
       agency: "KUGAR & Himpunan Nelayan Branta-Pademawu",
       badgeColor: "bg-cyan-950 text-cyan-300 border-cyan-500/40",
-      avatar: "images/user_profile.jpg"
+      avatar: "images/user_avatar.jpg?v=3.1"
     },
     {
       username: "nelayan",
@@ -24,7 +24,7 @@ window.MarineAuth = {
       role: "Koordinator Koperasi Nelayan & KUGAR",
       agency: "KUGAR & Himpunan Nelayan Branta-Pademawu",
       badgeColor: "bg-cyan-950 text-cyan-300 border-cyan-500/40",
-      avatar: "images/user_profile.jpg"
+      avatar: "images/user_avatar.jpg?v=3.1"
     },
     {
       username: "admin",

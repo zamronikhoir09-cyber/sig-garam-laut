@@ -92,10 +92,11 @@ window.MarineMap = {
       attribution: 'Esri Ocean Basemap'
     });
 
-    // 5. OpenStreetMap Standard
-    const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap'
+    // 5. Peta Jalan Resmi (Google Maps Roadmap dengan Nama Jalan & Rute Nasional Lengkap)
+    const roadLayer = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+      subdomains: ['0', '1', '2', '3'],
+      maxZoom: 20,
+      attribution: 'Google Maps Roadmap'
     });
 
     this.basemaps = {
@@ -103,7 +104,7 @@ window.MarineMap = {
       esri_pure: esriPure,
       ocean: oceanLayer,
       dark: darkLayer,
-      osm: osmLayer
+      osm: roadLayer
     };
 
     // Label Overlay independen (Batas Wilayah & Transportasi Jalan yang bisa dinyalakan di atas basemap apapun)
@@ -142,7 +143,7 @@ window.MarineMap = {
           esri_pure: "Satelit Murni (Foto Udara Tanpa Label)",
           ocean: "Peta Oseanografi & Batimetri Laut",
           dark: "Peta Tema Gelap Analitik",
-          osm: "Peta Jalan OpenStreetMap"
+          osm: "Peta Jalan Google Maps (Resmi & Jelas)"
         };
         window.MarineApp.showToast(`Peta dasar diubah ke: ${names[type] || type}`, 'info');
       }
