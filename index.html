@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIG KELAUTAN & GARAM PAMEKASAN - Sistem Informasi Geografis Sumber Daya Laut & Potensi Garam Kabupaten Pamekasan</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            marine: {
+              950: '#070d17',
+              900: '#0b1528',
+              850: '#0f1d38',
+              800: '#172554',
+              700: '#1d4ed8',
+              500: '#06b6d4',
+              400: '#22d3ee',
+              300: '#67e8f9'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-marine-950 text-slate-100 flex flex-col h-screen overflow-hidden select-none">
+
+  <!-- TOP APP HEADER -->
+  <header class="glass-panel border-b border-cyan-500/20 px-4 py-2.5 flex items-center justify-between z-30 flex-shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-600 to-blue-500 flex items-center justify-center shadow-lg shadow-cyan-500/30 border border-cyan-300/40">
+        <!-- Marine & Salt Emblem SVG -->
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-extrabold text-base md:text-lg tracking-wide text-white flex items-center gap-2">
+            SIG KELAUTAN & GARAM <span class="text-cyan-400">PAMEKASAN</span>
+          </h1>
+          <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold rounded-full bg-cyan-950 text-cyan-300 border border-cyan-500/30">
+            KAB. PAMEKASAN v2.5
+          </span>
+        </div>
+        <p class="text-[11px] text-slate-400 hidden md:block">
+          Sistem Informasi Geografis Pengelolaan Sumber Daya Laut, Wilayah Pesisir, Tambak Garam & Analisis Potensi Lahan Garam di Kab. Pamekasan, Jawa Timur
+        </p>
+      </div>
+    </div>
+
+    <!-- KPI QUICK BADGES -->
+    <div class="hidden xl:flex items-center gap-4 text-xs">
+      <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800">
+        <span class="text-slate-400">Sentra & Potensi:</span>
+        <strong id="kpi-total-centers" class="text-cyan-400 font-mono font-bold">10</strong>
+      </div>
+      <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800">
+        <span class="text-slate-400">Total Luas & Potensi:</span>
+        <strong id="kpi-total-area" class="text-white font-mono font-bold">2.180 Ha</strong>
+      </div>
+      <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800">
+        <span class="text-slate-400">Produksi Garam:</span>
+        <strong id="kpi-total-production" class="text-emerald-400 font-mono font-bold">168,4 Rb Ton</strong>
+      </div>
+      <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800">
+        <span class="text-slate-400">Omzet Biota Laut:</span>
+        <strong class="text-cyan-400 font-mono font-bold">Rp 1,42 Triliun</strong>
+      </div>
+      <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800">
+        <span class="text-slate-400">Kirim Luar Kota:</span>
+        <strong class="text-amber-400 font-mono font-bold">11 Kota Hub</strong>
+      </div>
+      <span id="kpi-avg-nacl" class="hidden">96.8%</span>
+    </div>
+
+    <!-- ACTION BUTTONS & AUTH -->
+    <div class="flex items-center gap-2">
+      <!-- User Auth State -->
+      <div id="header-auth-container">
+        <!-- Rendered by js/auth.js -->
+      </div>
+
+      <button id="btn-open-add-modal" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs shadow-md shadow-cyan-600/20 border border-cyan-400/30 flex items-center gap-1.5 transition-all">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+        <span>Tambah Sentra</span>
+      </button>
+
+      <button onclick="window.MarineDataTable.exportGeoJSON()" class="hidden sm:flex px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs border border-slate-700 items-center gap-1 transition-colors" title="Download GeoJSON">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+        <span>GeoJSON</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- NAVIGATION BAR (TABS) -->
+  <nav class="bg-marine-900/90 border-b border-cyan-500/10 px-4 flex items-center justify-between z-20 flex-shrink-0 overflow-x-auto">
+    <div class="flex items-center space-x-1">
+      <button data-tab="map-tab" class="nav-tab-btn active-nav-tab px-4 py-2.5 font-semibold text-xs flex items-center gap-2 whitespace-nowrap">
+        <span>🗺️</span> <span>Peta GIS Pamekasan</span>
+      </button>
+      <button data-tab="analytics-tab" class="nav-tab-btn px-4 py-2.5 font-semibold text-xs flex items-center gap-2 whitespace-nowrap">
+        <span>📊</span> <span>Dashboard Analitik</span>
+      </button>
+      <button data-tab="calculator-tab" class="nav-tab-btn px-4 py-2.5 font-semibold text-xs flex items-center gap-2 whitespace-nowrap">
+        <span>🧮</span> <span>Kalkulator & Pendapatan</span>
+      </button>
+      <button data-tab="sales-tab" class="nav-tab-btn px-4 py-2.5 font-semibold text-xs flex items-center gap-2 whitespace-nowrap">
+        <span>🚚</span> <span>Penjualan & Ekspedisi Luar Kota</span>
+      </button>
+      <button data-tab="table-tab" class="nav-tab-btn px-4 py-2.5 font-semibold text-xs flex items-center gap-2 whitespace-nowrap">
+        <span>📑</span> <span>Eksplorasi Data & Ekspor</span>
+      </button>
+      <button data-tab="policy-tab" class="nav-tab-btn px-4 py-2.5 font-semibold text-xs flex items-center gap-2 whitespace-nowrap">
+        <span>📖</span> <span>Standar Mutu SNI & RZWP3K</span>
+      </button>
+      <button data-tab="erd-tab" class="nav-tab-btn px-4 py-2.5 font-semibold text-xs flex items-center gap-2 whitespace-nowrap">
+        <span>🗄️</span> <span>Diagram ERD & Basis Data</span>
+      </button>
+    </div>
+
+    <!-- Quick Region Jump Dropdown -->
+    <div class="hidden lg:flex items-center gap-2 text-xs py-1">
+      <span class="text-slate-400">Loncat Wilayah:</span>
+      <select onchange="window.MarineMap.jumpToRegion(this.value)" class="bg-slate-900 text-cyan-300 border border-slate-700 rounded px-2 py-1 text-xs focus:outline-none focus:border-cyan-500">
+        <option value="pamekasan_all">📍 Seluruh Kab. Pamekasan</option>
+        <option value="pademawu">🌾 Pesisir Pademawu (Bunder, Majungan, Jumiang)</option>
+        <option value="galis">🧂 Pesisir Galis (Konang, Pandan, Lembung)</option>
+        <option value="tlanakan">⚓ Pesisir Tlanakan (PPI Branta Pesisir)</option>
+        <option value="potensi_lahan">✨ Analisis Potensi Lahan Baru (Pademawu-Galis)</option>
+        <option value="pantura_pamekasan">🌊 Pesisir Utara (Pasean & Batumarmar - Laut Jawa)</option>
+        <option value="madura_regional">🏝️ Pulau Madura (Pamekasan, Sumenep, Sampang)</option>
+      </select>
+    </div>
+  </nav>
+
+  <!-- MAIN VIEWPORT CONTAINER -->
+  <main class="flex-1 relative overflow-hidden">
+
+    <!-- TAB 1: PETA GIS INTERAKTIF -->
+    <div id="map-tab" class="app-tab-content w-full h-full relative">
+      <!-- Fullscreen Leaflet Map Container -->
+      <div id="map-container" class="w-full h-full z-0"></div>
+
+      <!-- FLOATING GIS SIDEBAR / FILTER DRAWER (Kiri) -->
+      <aside id="gis-sidebar" class="absolute top-4 left-4 z-10 w-80 max-h-[calc(100%-2rem)] flex flex-col glass-panel rounded-xl shadow-2xl overflow-hidden transition-all duration-300">
+        <!-- Sidebar Header -->
+        <div class="p-3 border-b border-cyan-500/20 bg-marine-900/80 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-cyan-400 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+              Filter & Layer Pamekasan
+            </span>
+          </div>
+          <span id="visible-salt-count" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-950 text-cyan-300 border border-cyan-500/30">
+            10 Kawasan
+          </span>
+        </div>
+
+        <!-- Sidebar Content (Scrollable) -->
+        <div class="p-3 space-y-4 overflow-y-auto text-xs">
+          <!-- Pencarian Cepat -->
+          <div>
+            <label class="block text-slate-400 text-[10px] font-semibold mb-1 uppercase">Cari Desa / Kecamatan / Potensi</label>
+            <div class="relative">
+              <input type="text" id="filter-search" placeholder="Contoh: Bunder, Galis, Pademawu, Pasean..." class="w-full bg-slate-900/90 border border-slate-700 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+              <svg class="w-4 h-4 text-slate-500 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+          </div>
+
+          <!-- Layer Control Toggles -->
+          <div class="space-y-2 pt-1 border-t border-slate-800">
+            <span class="block text-slate-400 text-[10px] font-semibold uppercase">Layer Tematik Aktif</span>
+            
+            <label class="flex items-center justify-between p-2 rounded-lg bg-slate-900/60 hover:bg-slate-900 border border-slate-800 cursor-pointer">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-cyan-400 shadow-sm shadow-cyan-400"></span>
+                <span class="font-medium text-slate-200">Sentra Tambak & Potensi Lahan</span>
+              </div>
+              <input type="checkbox" id="toggle-salt-centers" checked class="w-4 h-4 rounded text-cyan-500 bg-slate-800 border-slate-600 focus:ring-0">
+            </label>
+
+            <label class="flex items-center justify-between p-2 rounded-lg bg-slate-900/60 hover:bg-slate-900 border border-slate-800 cursor-pointer">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="font-medium text-slate-200">Stasiun Oseanografi & Pasut</span>
+              </div>
+              <input type="checkbox" id="toggle-ocean-stations" checked class="w-4 h-4 rounded text-cyan-500 bg-slate-800 border-slate-600 focus:ring-0">
+            </label>
+
+            <label class="flex items-center justify-between p-2 rounded-lg bg-slate-900/60 hover:bg-slate-900 border border-slate-800 cursor-pointer">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded bg-blue-600"></span>
+                <span class="font-medium text-slate-200">Zona Salinitas Perairan Pesisir</span>
+              </div>
+              <input type="checkbox" id="toggle-salinity-zones" checked class="w-4 h-4 rounded text-cyan-500 bg-slate-800 border-slate-600 focus:ring-0">
+            </label>
+
+            <label class="flex items-center justify-between p-2 rounded-lg bg-slate-900/60 hover:bg-slate-900 border border-slate-800 cursor-pointer">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded bg-amber-500"></span>
+                <span class="font-medium text-slate-200">Gudang Garam Nasional (GGN)</span>
+              </div>
+              <input type="checkbox" id="toggle-warehouses" checked class="w-4 h-4 rounded text-cyan-500 bg-slate-800 border-slate-600 focus:ring-0">
+            </label>
+
+            <label class="flex items-center justify-between p-2 rounded-lg bg-slate-900/60 hover:bg-slate-900 border border-slate-800 cursor-pointer">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400"></span>
+                <span class="font-medium text-slate-200">Sentra Biota & Makhluk Laut</span>
+              </div>
+              <input type="checkbox" id="toggle-marine-biota" checked class="w-4 h-4 rounded text-emerald-500 bg-slate-800 border-slate-600 focus:ring-0">
+            </label>
+
+            <label class="flex items-center justify-between p-2 rounded-lg bg-slate-900/60 hover:bg-slate-900 border border-slate-800 cursor-pointer">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-1.5 rounded bg-cyan-400"></span>
+                <span class="font-medium text-slate-200">Jalur Ekspedisi Kirim Luar Kota</span>
+              </div>
+              <input type="checkbox" id="toggle-shipping-routes" checked class="w-4 h-4 rounded text-cyan-500 bg-slate-800 border-slate-600 focus:ring-0">
+            </label>
+
+            <label class="flex items-center justify-between p-2 rounded-lg bg-slate-900/60 hover:bg-slate-900 border border-slate-800 cursor-pointer">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded bg-emerald-600"></span>
+                <span class="font-medium text-slate-200">Konservasi Mangrove & Pesisir</span>
+              </div>
+              <input type="checkbox" id="toggle-conservation" checked class="w-4 h-4 rounded text-cyan-500 bg-slate-800 border-slate-600 focus:ring-0">
+            </label>
+
+            <label class="flex items-center justify-between p-2 rounded-lg bg-slate-900/60 hover:bg-slate-900 border border-slate-800 cursor-pointer">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded bg-amber-400"></span>
+                <span class="font-medium text-slate-200">Nama Tempat & Jalan (Maps Asli)</span>
+              </div>
+              <input type="checkbox" id="toggle-map-labels" checked class="w-4 h-4 rounded text-cyan-500 bg-slate-800 border-slate-600 focus:ring-0">
+            </label>
+          </div>
+
+          <!-- Multi Filter Controls -->
+          <div class="space-y-2 pt-2 border-t border-slate-800">
+            <span class="block text-slate-400 text-[10px] font-semibold uppercase">Penyaringan Kawasan</span>
+
+            <div>
+              <label class="block text-slate-400 text-[10px] mb-1">Zona Wilayah</label>
+              <select id="filter-region" class="w-full bg-slate-900 border border-slate-700 rounded-md px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400">
+                <option value="ALL">Semua Kawasan Pamekasan</option>
+                <option value="Pamekasan Selatan">Pesisir Selatan (Pademawu, Galis, Tlanakan)</option>
+                <option value="Pamekasan Utara">Pesisir Utara (Pasean & Batumarmar)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-slate-400 text-[10px] mb-1">Grade Mutu NaCl</label>
+              <select id="filter-grade" class="w-full bg-slate-900 border border-slate-700 rounded-md px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400">
+                <option value="ALL">Semua Grade Mutu</option>
+                <option value="K1">K1 Industri & Pangan (>97% NaCl)</option>
+                <option value="K2">K2 Konsumsi Rumah Tangga (94-97%)</option>
+                <option value="K3">K3 Pengolahan / Teknis (&lt;94%)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-slate-400 text-[10px] mb-1">Metode Budidaya</label>
+              <select id="filter-method" class="w-full bg-slate-900 border border-slate-700 rounded-md px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400">
+                <option value="ALL">Semua Metode</option>
+                <option value="Geomembran">Geomembran HDPE</option>
+                <option value="Prisma">Rumah Prisma / Tunnel</option>
+                <option value="Tradisional">Tradisional Tanah</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center text-[10px] text-slate-400 mb-1">
+                <span>Minimal Kapasitas Produksi:</span>
+                <span id="filter-min-prod-val" class="text-cyan-400 font-mono font-bold">0 Ton</span>
+              </div>
+              <input type="range" id="filter-min-prod" min="0" max="70000" step="5000" value="0" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400">
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- FLOATING GIS CONTROLS & BASEMAP SWITCHER (Kanan) -->
+      <div class="absolute top-4 right-4 z-10 flex flex-col gap-2 items-end">
+        <!-- Basemap Switcher Palette -->
+        <div class="glass-panel p-1.5 rounded-xl flex items-center gap-1 shadow-2xl flex-wrap justify-end">
+          <button data-basemap="satellite" class="basemap-btn active-basemap px-2.5 py-1 rounded-lg text-xs font-semibold border border-transparent hover:border-cyan-500/40 transition-all flex items-center gap-1" title="Satelit Google Maps Asli (dengan Nama Tempat & Jalan)">
+            <span>🛰️</span> <span class="hidden sm:inline">Satelit (Maps Asli)</span>
+          </button>
+          <button data-basemap="esri_pure" class="basemap-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-transparent hover:border-cyan-500/40 transition-all flex items-center gap-1 text-slate-400" title="Satelit Citra Murni (Esri World Imagery Tanpa Label)">
+            <span>🌍</span> <span class="hidden sm:inline">Satelit Murni</span>
+          </button>
+          <button data-basemap="ocean" class="basemap-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-transparent hover:border-cyan-500/40 transition-all flex items-center gap-1 text-slate-400" title="Peta Oseanografi">
+            <span>🌊</span> <span class="hidden sm:inline">Oseanografi</span>
+          </button>
+          <button data-basemap="dark" class="basemap-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-transparent hover:border-cyan-500/40 transition-all flex items-center gap-1 text-slate-400" title="Dark Theme">
+            <span>🌙</span> <span class="hidden sm:inline">Dark</span>
+          </button>
+          <button data-basemap="osm" class="basemap-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-transparent hover:border-cyan-500/40 transition-all flex items-center gap-1 text-slate-400" title="OpenStreetMap">
+            <span>🗺️</span> <span class="hidden sm:inline">Peta Jalan</span>
+          </button>
+          <button onclick="window.MarineMap.toggleLabelsOverlay()" id="btn-toggle-labels" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-950/90 text-emerald-300 border border-emerald-500/50 hover:bg-emerald-900 transition-all flex items-center gap-1 shadow" title="Aktifkan/Sembunyikan Label Nama Tempat & Jalan">
+            <span>🏷️</span> <span class="hidden sm:inline">Label Nama: ON</span>
+          </button>
+        </div>
+
+        <!-- GIS Measurement Tools Toolbar -->
+        <div class="glass-panel p-1.5 rounded-xl flex items-center gap-1 shadow-2xl">
+          <button onclick="window.MeasurementTool.startMode('distance')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-900/80 hover:bg-slate-800 text-cyan-300 border border-slate-700/60 transition-colors flex items-center gap-1" title="Ukur Jarak Pesisir (km / NM)">
+            <span>📏</span> <span>Ukur Jarak</span>
+          </button>
+          <button onclick="window.MeasurementTool.startMode('area')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-900/80 hover:bg-slate-800 text-blue-300 border border-slate-700/60 transition-colors flex items-center gap-1" title="Ukur Luas Tambak (Ha)">
+            <span>📐</span> <span>Ukur Luas</span>
+          </button>
+          <button onclick="window.MeasurementTool.cancelMode()" class="px-2 py-1 rounded-lg text-xs bg-rose-950/60 hover:bg-rose-900 text-rose-300 border border-rose-800/60 transition-colors" title="Bersihkan Ukuran">
+            ✕
+          </button>
+        </div>
+
+        <!-- Measurement Status Pill (Appears when measuring) -->
+        <div id="measurement-status" class="hidden glass-panel px-3 py-1.5 rounded-lg text-xs shadow-xl border border-cyan-400/40">
+        </div>
+      </div>
+
+      <!-- BOTTOM MAP STATUS BAR & LEGEND -->
+      <div class="absolute bottom-2 left-4 right-4 z-10 glass-panel px-3 py-1.5 rounded-lg flex flex-wrap items-center justify-between text-[11px] gap-2">
+        <div class="flex items-center gap-4 flex-wrap">
+          <span class="font-bold text-slate-400">Legenda Peta:</span>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-cyan-500 border border-white"></span>
+            <span class="text-slate-300">Tambak Garam K1 (>97% NaCl)</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-teal-500 border border-white"></span>
+            <span class="text-slate-300">Tambak Garam K2 (94-97%)</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-amber-500 border border-amber-300"></span>
+            <span class="text-amber-300 font-medium">Zona Potensi Lahan Garam Baru (S1)</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+            <span class="text-slate-300">Buoy Telemetri Oseanografi</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded bg-amber-500"></span>
+            <span class="text-slate-300">Gudang Garam Nasional (GGN)</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-2 rounded bg-emerald-600/70 border border-emerald-400"></span>
+            <span class="text-slate-300">Konservasi Mangrove (RZWP3K)</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-slate-900 border-2 border-emerald-400 text-[10px] flex items-center justify-center">🐟</span>
+            <span class="text-emerald-300 font-medium">Sentra Makhluk Laut (Rajungan/Udang/Kerapu/Lorjuk)</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-4 h-1 rounded bg-cyan-400"></span>
+            <span class="text-cyan-300 font-medium">Rute Kirim Luar Kota</span>
+          </div>
+        </div>
+
+        <!-- Coordinates Display Tracker -->
+        <div id="map-coords-display" class="font-mono text-cyan-400 font-semibold text-right">
+          Lat: -7.2000° | Lng: 113.5350° | Zoom: 12
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: DASHBOARD ANALITIK -->
+    <div id="analytics-tab" class="app-tab-content hidden w-full h-full p-4 md:p-6 overflow-y-auto">
+      <div class="max-w-7xl mx-auto space-y-6">
+        <!-- Analytics Top Banner -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-cyan-500/20">
+          <div>
+            <h2 class="text-2xl font-black text-white flex items-center gap-2">
+              <span>📊</span> Dashboard Analitik Kelautan & Produksi Garam Kabupaten Pamekasan
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">
+              Statistik produksi tambak eksisting, analisis potensi lahan baru, evaluasi mutu NaCl, dan karakteristik oseanografi pesisir Pamekasan
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="window.MarineDataTable.printReport()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs border border-slate-700 flex items-center gap-1.5 transition-colors">
+              <span>🖨️</span> <span>Cetak Laporan</span>
+            </button>
+            <button onclick="window.MarineDataTable.exportCSV()" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-colors">
+              <span>📥</span> <span>Ekspor CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 6 KPI SUMMARY CARDS (GARAM, MAHLUK LAUT & EKSPEDISI) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
+          <div class="glass-card p-3.5 rounded-xl border-l-4 border-l-cyan-400">
+            <span class="text-[11px] text-slate-400 font-medium">Realisasi Produksi Garam</span>
+            <div class="text-xl font-black text-white font-mono mt-0.5">168.400 <span class="text-[10px] font-normal text-slate-400">Ton/Th</span></div>
+            <div class="text-[10px] text-emerald-400 flex items-center gap-1 mt-1">
+              <span>▲ +4.6%</span> <span class="text-slate-400">vs th lalu</span>
+            </div>
+          </div>
+
+          <div class="glass-card p-3.5 rounded-xl border-l-4 border-l-blue-500">
+            <span class="text-[11px] text-slate-400 font-medium">Luas Lahan & Potensi Garam</span>
+            <div class="text-xl font-black text-cyan-400 font-mono mt-0.5">2.180 <span class="text-[10px] font-normal text-slate-400">Ha</span></div>
+            <div class="text-[10px] text-slate-400 mt-1">
+              🌾 Eksis: 1.330 | ✨ Potensi: 850
+            </div>
+          </div>
+
+          <div class="glass-card p-3.5 rounded-xl border-l-4 border-l-emerald-400">
+            <span class="text-[11px] text-slate-400 font-medium">Omzet Makhluk Lautan</span>
+            <div class="text-xl font-black text-emerald-400 font-mono mt-0.5">Rp 1,42 <span class="text-[10px] font-normal text-slate-400">Triliun</span></div>
+            <div class="text-[10px] text-emerald-300 mt-1">
+              🦀 48.600 Ton biota laut/th
+            </div>
+          </div>
+
+          <div class="glass-card p-3.5 rounded-xl border-l-4 border-l-purple-500">
+            <span class="text-[11px] text-slate-400 font-medium">Kirim Ekspedisi Luar Kota</span>
+            <div class="text-xl font-black text-purple-300 font-mono mt-0.5">88.500 <span class="text-[10px] font-normal text-slate-400">Ton/Th</span></div>
+            <div class="text-[10px] text-slate-400 mt-1">
+              🚚 11 Kota Jawa & Antar-Pulau
+            </div>
+          </div>
+
+          <div class="glass-card p-3.5 rounded-xl border-l-4 border-l-amber-400">
+            <span class="text-[11px] text-slate-400 font-medium">Nelayan & Pembudidaya</span>
+            <div class="text-xl font-black text-amber-300 font-mono mt-0.5">17.130 <span class="text-[10px] font-normal text-slate-400">Orang</span></div>
+            <div class="text-[10px] text-slate-400 mt-1">
+              145 KUGAR + 3.420 Armada Kapal
+            </div>
+          </div>
+
+          <div class="glass-card p-3.5 rounded-xl border-l-4 border-l-teal-400">
+            <span class="text-[11px] text-slate-400 font-medium">Mutu K1 Industri & Ekspor</span>
+            <div class="text-xl font-black text-teal-300 font-mono mt-0.5">97.4% <span class="text-[10px] font-normal text-slate-400">NaCl</span></div>
+            <div class="text-[10px] text-slate-400 mt-1">
+              Sertifikasi SNI & HACCP
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 CHARTS ROW -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Chart 1: Tren Produksi vs Target -->
+          <div class="glass-card p-5 rounded-xl lg:col-span-2">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-bold text-sm text-white">Tren Produksi Garam vs Target Kabupaten Pamekasan (2020 - 2026)</h3>
+                <p class="text-[11px] text-slate-400">Dukungan sentra pergaraman Pamekasan untuk target Swasembada Nasional Perpres No. 126/2022</p>
+              </div>
+            </div>
+            <div class="h-72">
+              <canvas id="chart-production-trend"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: Distribusi Metode Budidaya -->
+          <div class="glass-card p-5 rounded-xl">
+            <h3 class="font-bold text-sm text-white mb-1">Pangsa Metode Budidaya di Pamekasan</h3>
+            <p class="text-[11px] text-slate-400 mb-4">Geomembran HDPE 64% & Rumah Prisma 16% mendominasi pergaraman modern</p>
+            <div class="h-64">
+              <canvas id="chart-methods-pie"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 CHARTS ROW (Districts & Ocean Radar) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Chart 3: Produksi per Kecamatan & Kadar NaCl -->
+          <div class="glass-card p-5 rounded-xl lg:col-span-2">
+            <h3 class="font-bold text-sm text-white mb-1">Volume Produksi & Kadar NaCl per Kecamatan / Potensi di Pamekasan</h3>
+            <p class="text-[11px] text-slate-400 mb-4">Kecamatan Pademawu memimpin tonase panen; Pasean memimpin kemurnian kristal prisma</p>
+            <div class="h-72">
+              <canvas id="chart-provinces-bar"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 4: Radar Parameter Oseanografi Pesisir Pamekasan -->
+          <div class="glass-card p-5 rounded-xl">
+            <h3 class="font-bold text-sm text-white mb-1">Komparasi Oseanografi Pesisir Pamekasan</h3>
+            <p class="text-[11px] text-slate-400 mb-4">Pademawu (Selat Madura) vs Galis vs Pasean (Laut Jawa)</p>
+            <div class="h-64">
+              <canvas id="chart-ocean-radar"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 CHARTS ROW (BIOTA REVENUE & INTERCITY EXPEDITIONS) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Chart 5: Potensi Omzet Makhluk Lautan Pamekasan yang Bisa Dijual -->
+          <div class="glass-card p-5 rounded-xl lg:col-span-2">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-bold text-sm text-white flex items-center gap-1.5">
+                  <span>🦀</span> <span>Potensi Pendapatan Makhluk Lautan (Biota Laut) Pamekasan yang Bernilai Jual</span>
+                </h3>
+                <p class="text-[11px] text-slate-400">Estimasi valuasi omzet komoditas perikanan tangkap & budidaya laut Kabupaten Pamekasan (Miliar Rp / Tahun)</p>
+              </div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-950 text-emerald-300 border border-emerald-500/40">
+                Total: Rp 1,42 T/Th
+              </span>
+            </div>
+            <div class="h-72">
+              <canvas id="chart-biota-revenue"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 6: Pangsa Tujuan Pengiriman Ekspedisi Luar Kota -->
+          <div class="glass-card p-5 rounded-xl">
+            <h3 class="font-bold text-sm text-white mb-1 flex items-center gap-1.5">
+              <span>🚚</span> <span>Pangsa Ekspedisi Kirim Luar Kota</span>
+            </h3>
+            <p class="text-[11px] text-slate-400 mb-4">Distribusi serapan hasil laut & garam Madura ke kota-kota besar Indonesia</p>
+            <div class="h-64">
+              <canvas id="chart-intercity-destinations"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- REAL-TIME BUOY MONITORING TABLE (PAMEKASAN) -->
+        <div class="glass-card p-5 rounded-xl">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-sm text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              Jaringan Telemetri Stasiun Pemantauan Maritim BMKG & KKP Wilayah Pamekasan
+            </h3>
+            <span class="text-[10px] text-slate-400">Diperbarui setiap 15 menit melalui satelit telemetri</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-900/80 text-slate-400 text-[11px] uppercase border-b border-slate-800">
+                <tr>
+                  <th class="py-2.5 px-3">Kode Stasiun</th>
+                  <th class="py-2.5 px-3">Nama Lokasi & Wilayah</th>
+                  <th class="py-2.5 px-3">Salinitas Air Laut</th>
+                  <th class="py-2.5 px-3">Suhu Laut (SST)</th>
+                  <th class="py-2.5 px-3">Pasang Surut</th>
+                  <th class="py-2.5 px-3">Laju Evaporasi</th>
+                  <th class="py-2.5 px-3">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 text-slate-300">
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-2.5 px-3 font-mono text-cyan-400">ST-PMK-01</td>
+                  <td class="py-2.5 px-3 font-semibold text-white">Stasiun Telemetri Buoy Pesisir Pademawu (Selat Madura)</td>
+                  <td class="py-2.5 px-3 font-mono text-emerald-400 font-bold">34.8 PSU</td>
+                  <td class="py-2.5 px-3 font-mono">29.4 °C</td>
+                  <td class="py-2.5 px-3 font-mono text-blue-300">1.85 m (Pasang Purnama)</td>
+                  <td class="py-2.5 px-3 font-mono text-amber-300 font-bold">8.9 mm/hari</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-500/30">Operasional</span></td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-2.5 px-3 font-mono text-cyan-400">ST-PMK-02</td>
+                  <td class="py-2.5 px-3 font-semibold text-white">Stasiun Pasut Pelabuhan PPI Branta Tlanakan</td>
+                  <td class="py-2.5 px-3 font-mono text-cyan-300 font-bold">34.5 PSU</td>
+                  <td class="py-2.5 px-3 font-mono">29.6 °C</td>
+                  <td class="py-2.5 px-3 font-mono text-blue-300">1.90 m (Pasang)</td>
+                  <td class="py-2.5 px-3 font-mono">8.5 mm/hari</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-500/30">Operasional</span></td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-2.5 px-3 font-mono text-cyan-400">ST-PMK-03</td>
+                  <td class="py-2.5 px-3 font-semibold text-white">Stasiun Pemantau Pesisir Pantai Jumiang Pademawu</td>
+                  <td class="py-2.5 px-3 font-mono text-emerald-400 font-bold">34.9 PSU</td>
+                  <td class="py-2.5 px-3 font-mono">29.2 °C</td>
+                  <td class="py-2.5 px-3 font-mono text-blue-300">1.80 m (Pasang)</td>
+                  <td class="py-2.5 px-3 font-mono text-amber-300 font-bold">9.2 mm/hari</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-500/30">Operasional</span></td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-2.5 px-3 font-mono text-cyan-400">ST-PMK-04</td>
+                  <td class="py-2.5 px-3 font-semibold text-white">Stasiun Oseanografi Pasean (Pesisir Utara Laut Jawa)</td>
+                  <td class="py-2.5 px-3 font-mono text-slate-200">33.7 PSU</td>
+                  <td class="py-2.5 px-3 font-mono">29.8 °C</td>
+                  <td class="py-2.5 px-3 font-mono text-blue-300">1.30 m</td>
+                  <td class="py-2.5 px-3 font-mono">7.8 mm/hari</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-500/30">Operasional</span></td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-2.5 px-3 font-mono text-cyan-400">ST-MAD-01</td>
+                  <td class="py-2.5 px-3 font-semibold text-white">Stasiun Meteorologi Maritim Selat Madura (Regional)</td>
+                  <td class="py-2.5 px-3 font-mono text-emerald-400 font-bold">34.3 PSU</td>
+                  <td class="py-2.5 px-3 font-mono">29.8 °C</td>
+                  <td class="py-2.5 px-3 font-mono text-blue-300">1.85 m</td>
+                  <td class="py-2.5 px-3 font-mono">8.4 mm/hari</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-500/30">Operasional</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: KALKULATOR ESTIMASI PANEN & POTENSI LAHAN -->
+    <div id="calculator-tab" class="app-tab-content hidden w-full h-full p-4 md:p-6 overflow-y-auto">
+      <div class="max-w-7xl mx-auto space-y-6">
+        <div>
+          <h2 class="text-2xl font-black text-white flex items-center gap-2">
+            <span>🧮</span> Kalkulator Produksi & Evaluator Potensi Lahan Garam Pamekasan
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">
+            Simulasi estimasi panen, valuasi finansial tambak, serta analisis multikriteria potensi lahan garam baru berbasis standar FAO & KKP RI di Kabupaten Pamekasan
+          </p>
+        </div>
+
+        <!-- QUICK PRESET BUTTONS FOR PAMEKASAN -->
+        <div class="glass-panel p-3 rounded-xl flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-slate-400 font-semibold mr-1">Preset Tambak Garam:</span>
+          <button onclick="window.MarineApp.applyPreset('pademawu')" class="px-3 py-1 rounded-lg bg-cyan-950 hover:bg-cyan-900 text-cyan-300 border border-cyan-500/40 transition-colors">
+            🌾 Pademawu (Selat Madura 34.8 PSU)
+          </button>
+          <button onclick="window.MarineApp.applyPreset('galis')" class="px-3 py-1 rounded-lg bg-teal-950 hover:bg-teal-900 text-teal-300 border border-teal-500/40 transition-colors">
+            🧂 Galis (Pesisir Selatan 34.7 PSU)
+          </button>
+          <button onclick="window.MarineApp.applyPreset('pasean')" class="px-3 py-1 rounded-lg bg-blue-950 hover:bg-blue-900 text-blue-300 border border-blue-500/40 transition-colors">
+            🌊 Pasean (Laut Jawa Prisma)
+          </button>
+          
+          <span class="text-slate-500 mx-1">|</span>
+          <span class="text-slate-400 font-semibold mr-1">Preset Makhluk Laut:</span>
+          <button onclick="window.MarineApp.applyBiotaPreset('rajungan')" class="px-2.5 py-1 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-500/40 transition-colors">
+            🦀 Rajungan (Rp 95rb)
+          </button>
+          <button onclick="window.MarineApp.applyBiotaPreset('udang_vaname')" class="px-2.5 py-1 rounded-lg bg-teal-950 hover:bg-teal-900 text-teal-300 border border-teal-500/40 transition-colors">
+            🦐 Udang (Rp 78rb)
+          </button>
+          <button onclick="window.MarineApp.applyBiotaPreset('kerapu_cantang')" class="px-2.5 py-1 rounded-lg bg-blue-950 hover:bg-blue-900 text-blue-300 border border-blue-500/40 transition-colors">
+            🐟 Kerapu (Rp 115rb)
+          </button>
+          <button onclick="window.MarineApp.applyBiotaPreset('lorjuk_madura')" class="px-2.5 py-1 rounded-lg bg-amber-950 hover:bg-amber-900 text-amber-300 border border-amber-500/40 transition-colors">
+            🐚 Lorjuk (Rp 65rb)
+          </button>
+          <button onclick="window.MarineApp.applyBiotaPreset('lobster_mutiara')" class="px-2.5 py-1 rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-500/40 transition-colors">
+            🦞 Lobster (Rp 480rb)
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- MODUL 1: KALKULATOR POTENSI PANEN -->
+          <div class="glass-card p-6 rounded-xl space-y-5 border-t-4 border-t-cyan-400">
+            <div class="border-b border-slate-800 pb-3">
+              <span class="text-xs font-bold text-cyan-400 uppercase tracking-wider">Modul 1</span>
+              <h3 class="text-lg font-bold text-white">Kalkulator Estimasi Hasil Panen & Finansial Tambak</h3>
+              <p class="text-xs text-slate-400">Simulasi produksi dan keuntungan petani berdasarkan luas lahan dan salinitas air tua</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div>
+                <label class="block text-slate-300 font-medium mb-1">Luas Lahan Tambak (Hektar)</label>
+                <input type="number" id="calc-area" value="5" min="0.1" step="0.5" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:outline-none focus:border-cyan-400">
+              </div>
+
+              <div>
+                <label class="block text-slate-300 font-medium mb-1">Metode Budidaya</label>
+                <select id="calc-method" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-cyan-400">
+                  <option value="geomembran" selected>Geomembran HDPE (Sentra Bunder/Galis)</option>
+                  <option value="prisma">Rumah Prisma / Tunnel (Anti Hujan - Pasean)</option>
+                  <option value="tradisional">Tradisional Tanah Madura</option>
+                  <option value="palung">Artisanal Palung Kelapa (Gourmet)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-slate-300 font-medium mb-1">Salinitas Air Baku (°Baume / Be)</label>
+                <input type="number" id="calc-salinity" value="3.6" min="2.0" max="5.0" step="0.1" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:outline-none focus:border-cyan-400">
+                <span class="text-[10px] text-slate-500">Pesisir Pamekasan Selatan ~3.6°Be (34.8 PSU)</span>
+              </div>
+
+              <div>
+                <label class="block text-slate-300 font-medium mb-1">Durasi Hari Kemarau Terik (Hari)</label>
+                <input type="number" id="calc-days" value="160" min="30" max="270" step="10" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:outline-none focus:border-cyan-400">
+                <span class="text-[10px] text-slate-500">Musim kemarau Madura rata-rata 150 - 180 hari</span>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-slate-300 font-medium mb-1">Estimasi Harga Jual Garam di Tingkat Petani Pamekasan (Rp / kg)</label>
+                <input type="number" id="calc-price" value="1550" min="500" max="30000" step="50" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:outline-none focus:border-cyan-400">
+              </div>
+
+              <div class="sm:col-span-2 pt-1">
+                <button id="btn-run-calc" class="w-full py-2 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold rounded-lg text-xs shadow-md shadow-cyan-600/30 transition-all flex items-center justify-center gap-1.5">
+                  <span>⚡</span> <span>Hitung Ulang Panen Garam</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- HASIL ESTIMASI PANEN -->
+            <div class="p-4 bg-slate-900/90 rounded-xl border border-cyan-500/30 space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <span class="text-xs text-slate-400">Estimasi Total Panen Garam:</span>
+                <strong id="res-total-yield" class="text-2xl font-black text-cyan-400 font-mono">0 Ton</strong>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                  <span class="text-slate-400 block text-[11px]">Nilai Omzet Bruto:</span>
+                  <strong id="res-gross-rev" class="text-emerald-400 text-sm font-mono">Rp 0</strong>
+                </div>
+                <div>
+                  <span class="text-slate-400 block text-[11px]">Estimasi Laba Bersih Petani:</span>
+                  <strong id="res-net-profit" class="text-cyan-300 text-sm font-mono">Rp 0</strong>
+                </div>
+                <div>
+                  <span class="text-slate-400 block text-[11px]">Produktivitas Rata-rata:</span>
+                  <span id="res-productivity" class="text-white font-mono">0 Ton/Ha</span>
+                </div>
+                <div>
+                  <span class="text-slate-400 block text-[11px]">Kebutuhan Tenaga Kerja:</span>
+                  <span id="res-labor" class="text-white font-mono">0 Orang</span>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-slate-800 text-[11px]">
+                <span class="text-slate-400 block mb-1">Proyeksi Komposisi Grade Mutu:</span>
+                <div class="flex gap-2 text-xs">
+                  <span class="text-cyan-300 font-mono">K1: <strong id="res-k1-yield">-</strong></span>
+                  <span class="text-teal-300 font-mono">K2: <strong id="res-k2-yield">-</strong></span>
+                  <span class="text-slate-400 font-mono">K3: <strong id="res-k3-yield">-</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MODUL 2: EVALUASI KESESUAIAN & POTENSI LAHAN GARAM PAMEKASAN -->
+          <div class="glass-card p-6 rounded-xl space-y-5 border-t-4 border-t-emerald-400">
+            <div class="border-b border-slate-800 pb-3">
+              <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Modul 2</span>
+              <h3 class="text-lg font-bold text-white">Evaluator Kesesuaian Lokasi Lahan Garam Pamekasan</h3>
+              <p class="text-xs text-slate-400">Analisis kecocokan lokasi calon tambak garam berdasar 5 parameter oseanografi pesisir (Metode FAO)</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div>
+                <label class="block text-slate-300 font-medium mb-1">Salinitas Air Laut Pesisir (PSU)</label>
+                <input type="number" id="eval-salinity" value="34.8" min="20" max="40" step="0.1" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:outline-none focus:border-emerald-400">
+                <span class="text-[10px] text-slate-500">Pesisir Pademawu & Galis: 34.5 - 35.0 PSU</span>
+              </div>
+
+              <div>
+                <label class="block text-slate-300 font-medium mb-1">Durasi Bulan Kering (Bulan/Tahun)</label>
+                <input type="number" id="eval-dry-months" value="6.5" min="1" max="10" step="0.5" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:outline-none focus:border-emerald-400">
+                <span class="text-[10px] text-slate-500">Pulau Madura memiliki kemarau kering 6 - 7 bulan</span>
+              </div>
+
+              <div>
+                <label class="block text-slate-300 font-medium mb-1">Amplitudo Pasang Surut (Meter)</label>
+                <input type="number" id="eval-tide" value="1.85" min="0.5" max="4.0" step="0.05" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:outline-none focus:border-emerald-400">
+                <span class="text-[10px] text-slate-500">Selat Madura 1.8 - 2.0 m (gravitasi pasut optimal)</span>
+              </div>
+
+              <div>
+                <label class="block text-slate-300 font-medium mb-1">Tekstur Tanah Pesisir</label>
+                <select id="eval-soil" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-emerald-400">
+                  <option value="clay_loam" selected>Lempung Berdebu (Clay Loam - Kedap Air Tinggi)</option>
+                  <option value="sandy_clay">Lempung Berpasir (Sandy Clay)</option>
+                  <option value="sandy">Pasir Lepas (Perlu Lapisan HDPE)</option>
+                  <option value="peat">Gambut / Organik</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-slate-300 font-medium mb-1">Jarak Lokasi ke Garis Pantai (km)</label>
+                <input type="number" id="eval-distance" value="0.6" min="0.1" max="15.0" step="0.1" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:outline-none focus:border-emerald-400">
+                <span class="text-[10px] text-slate-500">&lt;1.0 km meminimalkan biaya pompa saluran pipa air baku</span>
+              </div>
+
+              <div class="sm:col-span-2 pt-1">
+                <button id="btn-run-eval" class="w-full py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold rounded-lg text-xs shadow-md shadow-emerald-600/30 transition-all flex items-center justify-center gap-1.5">
+                  <span>🔍</span> <span>Evaluasi Kesesuaian Lokasi Lahan</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- HASIL EVALUASI KESESUAIAN -->
+            <div class="p-4 bg-slate-900/90 rounded-xl border border-emerald-500/30 space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-xs text-slate-400 block">Skor Kelayakan Lahan:</span>
+                  <div class="text-3xl font-black text-emerald-400 font-mono"><span id="eval-final-score">92</span><span class="text-sm font-normal text-slate-500"> / 100</span></div>
+                </div>
+                <div class="text-right">
+                  <span id="eval-category" class="font-bold text-sm px-3 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500/40">
+                    S1 - Sangat Sesuai
+                  </span>
+                </div>
+              </div>
+
+              <!-- Score Meter Bar -->
+              <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                <div id="eval-score-bar" class="bg-emerald-400 h-2.5 rounded-full transition-all duration-500" style="width: 92%"></div>
+              </div>
+
+              <div class="pt-2 border-t border-slate-800 text-xs">
+                <span class="text-slate-400 font-semibold block mb-1">Rekomendasi Agronomi & Rekayasa Lahan:</span>
+                <p id="eval-recommendation" class="text-slate-300 leading-relaxed italic bg-slate-950/50 p-2.5 rounded border border-slate-800 text-[11px]">
+                  Lokasi pesisir Kabupaten Pamekasan memiliki parameter mikroklimat dan salinitas air laut istimewa (>34.5 PSU). Sangat direkomendasikan untuk pengembangan tambak garam intensif berbasis geomembran HDPE atau rumah prisma kristalisasi tertutup.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODUL 3: KALKULATOR PENDAPATAN MAKHLUK LAUTAN PAMEKASAN (UDANG, IKAN, RAJUNGAN, LORJUK, LOBSTER) -->
+        <div class="glass-card p-6 rounded-xl space-y-5 border-t-4 border-t-purple-400">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-xs font-bold text-purple-400 uppercase tracking-wider">Modul 3 (Fitur Penghasilan Laut)</span>
+              <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <span>🦀</span> <span>Kalkulator Pendapatan Makhluk Lautan Pamekasan yang Bernilai Jual</span>
+              </h3>
+              <p class="text-xs text-slate-400">Simulasi penghasilan udang vaname, ikan kerapu, rajungan, cumi, lorjuk & lobster tingkat nelayan/pembudidaya</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-purple-950 text-purple-300 border border-purple-500/40">
+              Biota Laut Unggulan
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- INPUT PARAMETER PENDAPATAN BIOTA LAUT -->
+            <div class="space-y-4 text-xs">
+              <div>
+                <label class="block text-slate-300 font-medium mb-1">Pilih Komoditas Makhluk Lautan</label>
+                <select id="biota-commodity-select" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-purple-400 font-medium">
+                  <option value="rajungan">🦀 Rajungan Biru Pamekasan (Portunus pelagicus) - Rp 95.000/kg</option>
+                  <option value="udang_vaname">🦐 Udang Vaname Tambak Pesisir (Litopenaeus vannamei) - Rp 78.000/kg</option>
+                  <option value="kerapu_cantang">🐟 Ikan Kerapu Cantang KJA Karang (Epinephelus sp.) - Rp 115.000/kg</option>
+                  <option value="cumi_serit">🦑 Cumi-cumi Serit & Sotong (Loligo sp.) - Rp 68.000/kg</option>
+                  <option value="lorjuk_madura">🐚 Kerang Bambu / Lorjuk Khas Madura (Solen grandis) - Rp 65.000/kg</option>
+                  <option value="tongkol_cakalang">🐟 Ikan Tongkol & Cakalang Segar (Euthynnus affinis) - Rp 34.000/kg</option>
+                  <option value="lobster_mutiara">🦞 Lobster Mutiara Karang (Panulirus ornatus) - Rp 480.000/kg</option>
+                  <option value="rumput_laut">🌿 Rumput Laut Eucheuma cottonii - Rp 28.000/kg</option>
+                </select>
+                <p id="biota-preset-notes" class="text-[11px] text-cyan-300 mt-1 italic">Armada perahu bubu rajungan Pademawu (Majungan/Tanjung) 3-4 ABK.</p>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-slate-300 mb-1">Hasil per Trip (Kg)</label>
+                  <input type="number" id="biota-catch-trip" value="120" min="1" step="5" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:outline-none focus:border-purple-400">
+                </div>
+                <div>
+                  <label class="block text-slate-300 mb-1">Trip / Panen per Bln</label>
+                  <input type="number" id="biota-trips-month" value="22" min="1" max="31" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:outline-none focus:border-purple-400">
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                  <label class="block text-slate-300 mb-1">Harga Jual (Rp/Kg)</label>
+                  <input type="number" id="biota-price" value="95000" min="1000" step="1000" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:outline-none focus:border-purple-400">
+                </div>
+              </div>
+
+              <div class="p-3 bg-slate-900/60 rounded-xl border border-slate-800 space-y-2.5">
+                <span class="block text-slate-400 text-[10px] font-semibold uppercase tracking-wider">Komponen Biaya Operasional per Trip:</span>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-slate-400 text-[10px] mb-0.5">BBM Solar / Listrik (Rp)</label>
+                    <input type="number" id="biota-fuel" value="350000" step="10000" class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-white font-mono focus:outline-none focus:border-purple-400 text-xs">
+                  </div>
+                  <div>
+                    <label class="block text-slate-400 text-[10px] mb-0.5">Es Balok & Pakan/Umpan (Rp)</label>
+                    <input type="number" id="biota-ice-bait" value="250000" step="10000" class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-white font-mono focus:outline-none focus:border-purple-400 text-xs">
+                  </div>
+                  <div>
+                    <label class="block text-slate-400 text-[10px] mb-0.5">Upah Nelayan/ABK (Rp)</label>
+                    <input type="number" id="biota-crew" value="750000" step="50000" class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-white font-mono focus:outline-none focus:border-purple-400 text-xs">
+                  </div>
+                  <div>
+                    <label class="block text-slate-400 text-[10px] mb-0.5">Retribusi & Perawatan (Rp)</label>
+                    <input type="number" id="biota-other" value="100000" step="10000" class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-white font-mono focus:outline-none focus:border-purple-400 text-xs">
+                  </div>
+                </div>
+              </div>
+
+              <button id="btn-run-biota-calc" class="w-full py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold rounded-lg text-xs shadow-md transition-all flex items-center justify-center gap-1.5">
+                <span>⚡</span> <span>Hitung Ulang Pendapatan Biota Laut</span>
+              </button>
+            </div>
+
+            <!-- HASIL KALKULASI PENDAPATAN BIOTA LAUT -->
+            <div class="p-5 bg-slate-900/90 rounded-xl border border-purple-500/30 space-y-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <div>
+                    <span class="text-xs text-slate-400 block">Total Panen / Tangkapan Bulanan:</span>
+                    <strong id="res-biota-yield-kg" class="text-xl font-black text-purple-300 font-mono">2.640 Kg (2.64 Ton/Bln)</strong>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-[10px] text-slate-400 block">Margin Keuntungan:</span>
+                    <span id="res-biota-margin" class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-500/40 font-mono">
+                      42% Margin Bersih
+                    </span>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 pt-3 text-xs">
+                  <div class="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800">
+                    <span class="text-slate-400 block text-[10px]">Omzet Kotor Bulanan:</span>
+                    <strong id="res-biota-gross" class="text-emerald-400 text-sm font-mono font-bold">Rp 250.800.000</strong>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800">
+                    <span class="text-slate-400 block text-[10px]">Biaya Operasional:</span>
+                    <strong id="res-biota-opex" class="text-rose-400 text-sm font-mono font-bold">Rp 31.900.000</strong>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-emerald-950/40 border border-emerald-500/30 col-span-2">
+                    <span class="text-emerald-300 block text-[10px] uppercase font-bold">Estimasi Laba Bersih Nelayan / Pembudidaya (per Bulan):</span>
+                    <div id="res-biota-net" class="text-2xl font-black text-emerald-300 font-mono mt-0.5">Rp 218.900.000</div>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-800 space-y-1.5 text-xs font-mono">
+                  <div class="flex justify-between text-slate-300">
+                    <span class="text-slate-400 font-sans">Proyeksi Omzet Setahun:</span>
+                    <strong id="res-biota-annual-gross" class="text-cyan-300">Rp 3,01 Miliar/Th</strong>
+                  </div>
+                  <div class="flex justify-between text-slate-300">
+                    <span class="text-slate-400 font-sans">Proyeksi Laba Bersih Setahun:</span>
+                    <strong id="res-biota-annual-net" class="text-emerald-400 font-bold">Rp 2,63 Miliar/Th</strong>
+                  </div>
+                  <div class="flex justify-between text-slate-300">
+                    <span class="text-slate-400 font-sans">Potensi Dijual ke Luar Kota:</span>
+                    <strong id="res-biota-export-kg" class="text-amber-300 font-bold">1.848 Kg/Bulan (70%)</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-slate-800 flex gap-2">
+                <button onclick="window.MarineApp.switchTab('sales-tab')" class="w-full py-2.5 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-cyan-600/30 transition-all">
+                  <span>🛒</span> <span>Buka Fitur Penjualan & Ekspedisi Luar Kota</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: PENJUALAN & EKSPEDISI LUAR KOTA (FITUR BARU) -->
+    <div id="sales-tab" class="app-tab-content hidden w-full h-full p-4 md:p-6 overflow-y-auto">
+      <div class="max-w-7xl mx-auto space-y-6">
+        <!-- Top Sales Banner -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-cyan-500/20">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-950 text-cyan-300 border border-cyan-500/40 uppercase">
+                Fitur Transaksi & Ekspedisi
+              </span>
+              <span class="text-xs text-slate-400 font-mono">Hub Logistik Pamekasan</span>
+            </div>
+            <h2 class="text-2xl font-black text-white flex items-center gap-2">
+              <span>🚚</span> Portal Penjualan Hasil Laut & Ekspedisi Pengiriman Luar Kota
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">
+              Fasilitasi perdagangan udang, ikan kerapu, rajungan, cumi, kerang lorjuk & garam Pamekasan ke luar kota dengan armada cold chain, live aeration & tol laut
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="window.MarineAuth.requireAuth(() => window.MarineSales.handleCreateOrder())" class="px-3.5 py-2 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-cyan-600/30 transition-all">
+              <span>➕</span> <span>Order Baru</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 KPI SUMMARY CARDS (SALES) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="glass-card p-4 rounded-xl border-l-4 border-l-cyan-400">
+            <span class="text-xs text-slate-400 font-medium">Total Volume Terkirim Luar Kota</span>
+            <div id="kpi-sales-volume" class="text-2xl font-black text-white font-mono mt-1">21.0 Ton</div>
+            <div class="text-[11px] text-cyan-300 mt-1">Diangkut Cold Chain & Fuso</div>
+          </div>
+
+          <div class="glass-card p-4 rounded-xl border-l-4 border-l-emerald-400">
+            <span class="text-xs text-slate-400 font-medium">Total Nilai Transaksi Penjualan</span>
+            <div id="kpi-sales-revenue" class="text-2xl font-black text-emerald-400 font-mono mt-1">Rp 289.4 Jt</div>
+            <div class="text-[11px] text-emerald-300 mt-1">Nilai Produk & Jasa Logistik</div>
+          </div>
+
+          <div class="glass-card p-4 rounded-xl border-l-4 border-l-purple-400">
+            <span class="text-xs text-slate-400 font-medium">Estimasi Laba Bersih Nelayan</span>
+            <div id="kpi-sales-profit" class="text-2xl font-black text-purple-300 font-mono mt-1">Rp 125.7 Jt</div>
+            <div class="text-[11px] text-slate-400 mt-1">Margin rata-rata 38 - 45%</div>
+          </div>
+
+          <div class="glass-card p-4 rounded-xl border-l-4 border-l-amber-400">
+            <span class="text-xs text-slate-400 font-medium">Armada Aktif di Jalur</span>
+            <div id="kpi-sales-active" class="text-2xl font-black text-amber-300 font-mono mt-1">4 Pengiriman</div>
+            <div class="text-[11px] text-slate-400 mt-1">Jalur Trans-Jawa, Bali & Laut</div>
+          </div>
+        </div>
+
+        <!-- SECTION 1: KATALOG KOMODITAS HASIL LAUT & GARAM SIAP JUAL -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm text-white flex items-center gap-2">
+              <span>🛒</span> <span>Katalog Komoditas Makhluk Lautan & Garam yang Siap Dijual</span>
+            </h3>
+            <span class="text-xs text-slate-400">Klik "Pilih untuk Dijual" untuk mengisi formulir secara instan</span>
+          </div>
+          <div id="sales-catalog-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <!-- Diisi secara dinamis oleh js/sales.js -->
+          </div>
+        </div>
+
+        <!-- SECTION 2: FORM PENJUALAN & PETA TRACKING RUTE EKSPEDISI -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- FORM ORDER PENJUALAN & EKSPEDISI (5 Cols) -->
+          <div class="lg:col-span-5 glass-card p-5 rounded-xl space-y-4 border border-cyan-500/30" id="sales-order-card">
+            <div class="border-b border-slate-800 pb-3">
+              <span class="text-[10px] font-bold text-cyan-400 uppercase tracking-wider">Formulir Transaksi</span>
+              <h3 class="text-base font-bold text-white">Buat Penjualan & Jadwalkan Ekspedisi Luar Kota</h3>
+              <p class="text-xs text-slate-400">Pilih komoditas, tentukan kota tujuan, dan sistem menghitung otomatis ongkir serta laba nelayan.</p>
+            </div>
+
+            <form id="form-create-sales-order" class="space-y-3 text-xs">
+              <div>
+                <label class="block text-slate-300 font-medium mb-1">Pilih Komoditas yang Akan Dijual</label>
+                <select id="sales-commodity-select" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-medium focus:outline-none focus:border-cyan-400">
+                  <!-- Populated by js/sales.js -->
+                </select>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-slate-300 font-medium mb-1">Titik Asal di Pamekasan</label>
+                  <select id="sales-origin-select" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-cyan-400">
+                    <!-- Populated by js/sales.js -->
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-slate-300 font-medium mb-1">Berat / Kuantitas (Kg)</label>
+                  <input type="number" id="sales-weight-input" value="500" min="10" step="50" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:outline-none focus:border-cyan-400">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-slate-300 font-medium mb-1">Kota Tujuan Pengiriman (Luar Kota / Antar-Pulau)</label>
+                <select id="sales-destination-select" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-cyan-400">
+                  <!-- Populated by js/sales.js -->
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-slate-300 font-medium mb-1">Moda Transportasi & Rantai Dingin (Cold Chain)</label>
+                <select id="sales-transport-select" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-cyan-400">
+                  <!-- Populated by js/sales.js -->
+                </select>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-slate-300 mb-1">Nama Pembeli / Perusahaan Luar Kota</label>
+                  <input type="text" id="sales-customer-name" required placeholder="Contoh: PT Boga Laut Nusantara" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-cyan-400">
+                </div>
+                <div>
+                  <label class="block text-slate-300 mb-1">No. Telp / WhatsApp Penerima</label>
+                  <input type="text" id="sales-customer-phone" required placeholder="Contoh: 0812-3456-7890" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-cyan-400">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-slate-300 mb-1">Catatan Tambahan & Instruksi Khusus</label>
+                <input type="text" id="sales-notes-input" placeholder="Contoh: Packing styrofoam box es kering, kirim sebelum pk 06.00 WIB" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-cyan-400">
+              </div>
+
+              <!-- RINGKASAN KALKULASI ONGKIR & TOTAL -->
+              <div class="p-3.5 bg-slate-950/80 rounded-xl border border-cyan-500/20 space-y-2 text-xs font-mono">
+                <div class="flex justify-between text-slate-300 font-sans">
+                  <span>Subtotal Komoditas:</span>
+                  <strong id="calc-sales-subtotal" class="font-mono text-white">Rp 0</strong>
+                </div>
+                <div class="flex justify-between text-slate-400 font-sans">
+                  <span>Ongkos Kirim Antar-Kota:</span>
+                  <strong id="calc-sales-freight" class="font-mono text-cyan-300">Rp 0</strong>
+                </div>
+                <div class="flex justify-between text-slate-400 font-sans">
+                  <span>Biaya Cold Pack & Handling:</span>
+                  <strong id="calc-sales-packaging" class="font-mono text-slate-300">Rp 0</strong>
+                </div>
+                <div class="flex justify-between text-slate-400 font-sans">
+                  <span>Estimasi Waktu Tiba (ETA):</span>
+                  <span id="calc-sales-eta" class="text-amber-300 font-sans font-medium text-[11px]">2.5 Jam Perjalanan</span>
+                </div>
+                <div class="pt-2 border-t border-slate-800 flex justify-between items-center text-sm">
+                  <span class="text-white font-bold font-sans">Total Tagihan (Grand Total):</span>
+                  <strong id="calc-sales-grandtotal" class="text-emerald-400 font-black text-base">Rp 0</strong>
+                </div>
+                <div class="flex justify-between text-[11px] text-cyan-300 pt-1 font-sans">
+                  <span>Estimasi Laba Bersih Nelayan:</span>
+                  <strong id="calc-sales-netprofit" class="font-mono font-bold text-cyan-300">Rp 0</strong>
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-2.5 bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white font-black rounded-lg shadow-lg shadow-cyan-600/30 flex items-center justify-center gap-2 text-xs transition-all">
+                <span>🚀</span> <span>Terbitkan Order & Kirim ke Luar Kota</span>
+              </button>
+              <p class="text-[10px] text-slate-400 text-center italic">* Membutuhkan otentikasi login pengguna terdaftar (Name & Sandi)</p>
+            </form>
+          </div>
+
+          <!-- PETA PELACAKAN JALUR EKSPEDISI LUAR KOTA (7 Cols) -->
+          <div class="lg:col-span-7 glass-card p-5 rounded-xl space-y-3 flex flex-col justify-between border border-cyan-500/20">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <div>
+                  <h3 class="font-bold text-sm text-white flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+                    <span>Peta Pelacak Rute Ekspedisi Pengiriman Luar Kota Real-time</span>
+                  </h3>
+                  <p class="text-[11px] text-slate-400">Jalur distribusi maritim & arteri dari Pamekasan melintasi Jembatan Suramadu ke kota tujuan</p>
+                </div>
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-950 text-cyan-300 border border-cyan-500/40">
+                  Live GPS Tracker
+                </span>
+              </div>
+
+              <!-- Status Banner Pelacakan Aktif -->
+              <div id="tracking-status-banner" class="hidden p-3 rounded-lg bg-cyan-950/60 border border-cyan-500/40 mb-3 transition-all">
+                <!-- Diisi secara dinamis oleh js/sales.js -->
+              </div>
+
+              <!-- Container Peta Leaflet Pelacakan dengan Floating Switcher Satelit -->
+              <div class="relative w-full h-80 rounded-xl overflow-hidden border border-slate-800 shadow-inner group">
+                <div id="sales-tracking-map" class="w-full h-full"></div>
+                <!-- Floating Basemap Switcher untuk Peta Pelacakan Ekspedisi -->
+                <div class="absolute top-2.5 right-2.5 z-[1000] glass-panel p-1 rounded-lg flex items-center gap-1 shadow-2xl border border-cyan-500/30">
+                  <button type="button" onclick="window.MarineSales.setTrackingBasemap('satellite')" id="btn-sales-bm-satellite" class="px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-600 text-slate-950 transition-all flex items-center gap-1 shadow" title="Satelit Maps Asli (Google Hybrid dengan Nama Jalan)">
+                    <span>🛰️</span> <span>Satelit</span>
+                  </button>
+                  <button type="button" onclick="window.MarineSales.setTrackingBasemap('esri_pure')" id="btn-sales-bm-esri" class="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-900/80 hover:bg-slate-800 text-slate-300 transition-all flex items-center gap-1" title="Satelit Murni Foto Udara">
+                    <span>🌍</span> <span>Murni</span>
+                  </button>
+                  <button type="button" onclick="window.MarineSales.setTrackingBasemap('osm')" id="btn-sales-bm-osm" class="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-900/80 hover:bg-slate-800 text-slate-300 transition-all flex items-center gap-1" title="Peta Jalan OSM">
+                    <span>🗺️</span> <span>Jalan</span>
+                  </button>
+                  <button type="button" onclick="window.MarineSales.setTrackingBasemap('dark')" id="btn-sales-bm-dark" class="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-900/80 hover:bg-slate-800 text-slate-300 transition-all flex items-center gap-1" title="Peta Gelap Analitik">
+                    <span>🌙</span> <span>Dark</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Legenda Cepat Koridor Pengiriman -->
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-[10px]">
+              <div class="flex items-center gap-1.5 text-slate-300">
+                <span class="w-3 h-1 bg-cyan-400 rounded"></span>
+                <span>Koridor Tol Trans-Jawa</span>
+              </div>
+              <div class="flex items-center gap-1.5 text-slate-300">
+                <span class="w-3 h-1 bg-emerald-400 rounded"></span>
+                <span>Koridor Dingin Jawa-Bali</span>
+              </div>
+              <div class="flex items-center gap-1.5 text-slate-300">
+                <span class="w-3 h-1 bg-amber-400 rounded"></span>
+                <span>Jalur Tol Laut Pelabuhan</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 3: TABEL RIWAYAT TRANSAKSI PENJUALAN & PENGIRIMAN LUAR KOTA -->
+        <div class="glass-card rounded-xl p-5 space-y-4 border border-slate-800">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+            <div>
+              <h3 class="font-bold text-sm text-white flex items-center gap-2">
+                <span>📋</span> <span>Riwayat Transaksi Penjualan & Status Pengiriman Luar Kota</span>
+              </h3>
+              <p class="text-xs text-slate-400">Daftar pesanan aktif, resi surat jalan (DO), lokasi checkpoint armada, dan dokumen invoice</p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <input type="text" id="sales-table-search" placeholder="Cari Resi / Pembeli / Kota..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 w-48 sm:w-60">
+              <select id="sales-filter-status" class="bg-slate-900 text-white border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-cyan-400">
+                <option value="ALL">Semua Status</option>
+                <option value="Perjalanan">Dalam Perjalanan</option>
+                <option value="Tiba">Tiba di Tujuan</option>
+                <option value="Dimuat">Sedang Dimuat</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left">
+              <thead class="bg-slate-900/90 text-slate-400 text-[11px] uppercase font-bold tracking-wider border-b border-slate-800">
+                <tr>
+                  <th class="py-3 px-3">No. Resi / Tgl</th>
+                  <th class="py-3 px-3">Komoditas & Bobot</th>
+                  <th class="py-3 px-3">Pembeli Luar Kota</th>
+                  <th class="py-3 px-3">Kota Tujuan</th>
+                  <th class="py-3 px-3">Moda & Armada</th>
+                  <th class="py-3 px-3">Total Nilai / Laba</th>
+                  <th class="py-3 px-3">Status Pengiriman</th>
+                  <th class="py-3 px-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="sales-orders-tbody" class="divide-y divide-slate-800/60">
+                <!-- Diisi secara dinamis oleh js/sales.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: DATA EXPLORER & EKSPOR TABEL -->
+    <div id="table-tab" class="app-tab-content hidden w-full h-full p-4 md:p-6 overflow-y-auto">
+      <div class="max-w-7xl mx-auto space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-cyan-500/20">
+          <div>
+            <h2 class="text-2xl font-black text-white flex items-center gap-2">
+              <span>📑</span> Eksplorasi Data Tabular Garam & Penghasilan Makhluk Lautan Pamekasan
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">
+              Basis data atribut kawasan tambak garam, sentra penghasilan udang/ikan/rajungan/lorjuk, produksi tonase, dan nilai omzet rupiah
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="window.MarineDataTable.exportCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 transition-colors">
+              <span>📊</span> <span>Unduh CSV (Excel)</span>
+            </button>
+            <button onclick="window.MarineDataTable.exportGeoJSON()" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-colors">
+              <span>🗺️</span> <span>Unduh GeoJSON</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Switch Data Dataset (Garam vs Makhluk Lautan) & Filter Toolbar -->
+        <div class="glass-panel p-3 rounded-xl flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 text-xs">
+          <!-- Toggle Dataset View -->
+          <div class="flex items-center gap-2">
+            <button id="btn-table-type-salt" onclick="window.MarineDataTable.switchDataType('salt')" class="px-3 py-1.5 rounded-lg bg-cyan-600 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow transition-all">
+              <span>🧂</span> <span>Data Sentra Garam</span>
+            </button>
+            <button id="btn-table-type-biota" onclick="window.MarineDataTable.switchDataType('biota')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition-all">
+              <span>🐟</span> <span>Penghasilan Makhluk Laut (Udang, Ikan, Rajungan, Lorjuk)</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center gap-2.5">
+            <div class="relative w-full sm:w-64">
+              <input type="text" id="table-search-input" placeholder="Cari sentra, desa, komoditas..." class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-8 pr-3 py-1.5 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 text-xs">
+              <svg class="w-4 h-4 text-slate-500 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+
+            <div class="flex items-center gap-1.5 w-full sm:w-auto">
+              <select id="table-filter-grade" class="bg-slate-900 text-white border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-cyan-400">
+                <option value="ALL">Semua Grade Mutu</option>
+                <option value="K1">Grade K1 Industri (>97% NaCl)</option>
+                <option value="K2">Grade K2 Konsumsi (94-97%)</option>
+                <option value="K3">Grade K3 Olahan (&lt;94%)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Data Table Container -->
+        <div class="glass-card rounded-xl overflow-hidden border border-slate-800">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left">
+              <thead class="bg-slate-900/90 text-slate-400 text-[11px] uppercase font-bold tracking-wider border-b border-slate-800">
+                <tr id="table-headers-tr">
+                  <th class="py-3 px-3">Kode</th>
+                  <th class="py-3 px-3">Nama Kawasan / Potensi</th>
+                  <th class="py-3 px-3">Kecamatan & Wilayah</th>
+                  <th class="py-3 px-3">Luas Lahan</th>
+                  <th class="py-3 px-3">Produksi / Potensi</th>
+                  <th class="py-3 px-3">Kadar NaCl</th>
+                  <th class="py-3 px-3">Klasifikasi Grade</th>
+                  <th class="py-3 px-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="salt-data-tbody" class="divide-y divide-slate-800/60">
+                <!-- Diisi secara dinamis oleh js/datatable.js -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination Bar -->
+          <div class="p-3 bg-slate-900/80 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+            <span id="table-pagination-info">Menampilkan halaman 1 dari 2</span>
+            <div class="flex items-center gap-2">
+              <button id="table-prev-btn" class="px-3 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white disabled:opacity-40 transition-colors">
+                Sebelumnya
+              </button>
+              <button id="table-next-btn" class="px-3 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white disabled:opacity-40 transition-colors">
+                Selanjutnya
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: PANDUAN STANDAR MUTU SNI & REGULASI RZWP3K -->
+    <div id="policy-tab" class="app-tab-content hidden w-full h-full p-4 md:p-6 overflow-y-auto">
+      <div class="max-w-5xl mx-auto space-y-6">
+        <div>
+          <h2 class="text-2xl font-black text-white flex items-center gap-2">
+            <span>📖</span> Standar Nasional Indonesia (SNI), RZWP3K & Tata Kelola Garam Pamekasan
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">
+            Pedoman spesifikasi mutu garam, zonasi wilayah pesisir Kabupaten Pamekasan, dan alur kristalisasi tambak garam modern
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Card SNI Garam Industri -->
+          <div class="glass-card p-5 rounded-xl border-l-4 border-l-cyan-400 space-y-3">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-950 text-cyan-300 border border-cyan-500/40">SNI 0303:2020</span>
+            <h3 class="text-lg font-bold text-white">Standar Garam Industri (Grade K1)</h3>
+            <p class="text-xs text-slate-300">Diserap industri Chlor Alkali Plant (CAP), aneka pangan, tekstil, dan pakan ternak di Jawa Timur.</p>
+            
+            <ul class="space-y-1.5 text-xs text-slate-300">
+              <li class="flex justify-between pb-1 border-b border-slate-800"><span>Kadar NaCl Minimal (AdB):</span> <strong class="text-cyan-400 font-mono">≥ 97.0% (Farmasi ≥ 99.5%)</strong></li>
+              <li class="flex justify-between pb-1 border-b border-slate-800"><span>Kadar Air Maksimal:</span> <strong class="text-white font-mono">≤ 4.0%</strong></li>
+              <li class="flex justify-between pb-1 border-b border-slate-800"><span>Kalsium (Ca) Maks:</span> <strong class="text-slate-400 font-mono">0.06%</strong></li>
+              <li class="flex justify-between pb-1 border-b border-slate-800"><span>Magnesium (Mg) Maks:</span> <strong class="text-slate-400 font-mono">0.05%</strong></li>
+              <li class="flex justify-between"><span>Sulfat (SO₄) Maks:</span> <strong class="text-slate-400 font-mono">0.2%</strong></li>
+            </ul>
+          </div>
+
+          <!-- Card SNI Garam Konsumsi -->
+          <div class="glass-card p-5 rounded-xl border-l-4 border-l-teal-400 space-y-3">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-950 text-teal-300 border border-teal-500/40">SNI 3556:2016</span>
+            <h3 class="text-lg font-bold text-white">Standar Garam Konsumsi Beryodium (Grade K2)</h3>
+            <p class="text-xs text-slate-300">Garam untuk konsumsi rumah tangga dan industri makanan kecil beryodium KIO₃.</p>
+
+            <ul class="space-y-1.5 text-xs text-slate-300">
+              <li class="flex justify-between pb-1 border-b border-slate-800"><span>Kadar NaCl Minimal (AdB):</span> <strong class="text-teal-400 font-mono">≥ 94.0%</strong></li>
+              <li class="flex justify-between pb-1 border-b border-slate-800"><span>Kadar Kalium Iodat (KIO₃):</span> <strong class="text-amber-300 font-mono">30 - 80 mg/kg</strong></li>
+              <li class="flex justify-between pb-1 border-b border-slate-800"><span>Kadar Air Maksimal:</span> <strong class="text-white font-mono">≤ 7.0%</strong></li>
+              <li class="flex justify-between pb-1 border-b border-slate-800"><span>Cemaran Logam Timbal (Pb):</span> <strong class="text-slate-400 font-mono">≤ 10 mg/kg</strong></li>
+              <li class="flex justify-between"><span>Warna & Kenampakan:</span> <strong class="text-slate-300">Putih Bersih Kristalin</strong></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Siklus Kristalisasi Garam Surya -->
+        <div class="glass-card p-6 rounded-xl space-y-4">
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <span>⚙️</span> Alur Siklus Pemanfaatan Air Laut Pesisir Pamekasan Menjadi Kristal Garam K1
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+            <div class="p-3 bg-slate-900 rounded-lg border border-slate-800">
+              <div class="text-cyan-400 font-bold mb-1">Tahap 1: Pemasukan Air Baku</div>
+              <p class="text-[11px] text-slate-400">Pemanfaatan pasang purnama Selat Madura (3.4 - 3.8 °Baume) masuk ke kolam bozem primer tanpa pompa boros BBM.</p>
+            </div>
+            <div class="p-3 bg-slate-900 rounded-lg border border-slate-800">
+              <div class="text-blue-400 font-bold mb-1">Tahap 2: Kolam Evaporasi</div>
+              <p class="text-[11px] text-slate-400">Penguapan bertingkat untuk mengendapkan kalsium karbonat dan gipsum (mencapai kepekatan 18 - 24 °Baume).</p>
+            </div>
+            <div class="p-3 bg-slate-900 rounded-lg border border-slate-800">
+              <div class="text-emerald-400 font-bold mb-1">Tahap 3: Meja Kristalisasi HDPE</div>
+              <p class="text-[11px] text-slate-400">Air tua 25 - 28 °Baume dialirkan ke meja berlapis geomembran hitam HDPE. Kristal garam tumbuh bersih dan padat.</p>
+            </div>
+            <div class="p-3 bg-slate-900 rounded-lg border border-slate-800">
+              <div class="text-amber-400 font-bold mb-1">Tahap 4: Panen & Washing Plant</div>
+              <p class="text-[11px] text-slate-400">Pemanenan, penirisan air bittern (>29 °Be), dan pencucian di GGN Bunder untuk mencapai NaCl >97% bersertifikasi SNI.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kebijakan & RZWP3K -->
+        <div class="p-4 bg-cyan-950/40 rounded-xl border border-cyan-500/30 text-xs text-slate-300 space-y-2">
+          <h4 class="font-bold text-cyan-300">Integrasi Kebijakan: Perpres No. 126/2022 & RZWP3K Kabupaten Pamekasan</h4>
+          <p class="leading-relaxed">
+            Kabupaten Pamekasan memegang peranan krusial sebagai lumbung garam nasional di Pulau Madura. Melalui Rencana Zonasi Wilayah Pesisir dan Pulau-Pulau Kecil (RZWP3K), Pemerintah Kabupaten Pamekasan mengintegrasikan perlindungan sabuk hijau mangrove di pesisir Pademawu dan Galis sekaligus menetapkan zona tambak garam terpadu dan analisis potensi perluasan 850 Hektar untuk mendukung 100% kemandirian garam nasional.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 6: ENTITY RELATIONSHIP DIAGRAM (ERD) & ARSITEKTUR DATA SIG -->
+    <div id="erd-tab" class="app-tab-content hidden w-full h-full p-4 md:p-6 overflow-y-auto">
+      <div class="max-w-7xl mx-auto space-y-6">
+        <!-- Top Header Banner -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-cyan-500/20">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-950 text-cyan-300 border border-cyan-500/40">
+                Data Architecture & Conceptual Schema
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-950 text-purple-300 border border-purple-500/40">
+                12 Entities • Relational & GeoJSON
+              </span>
+            </div>
+            <h2 class="text-2xl font-black text-white flex items-center gap-2 mt-1">
+              <span>🗄️</span> Entity Relationship Diagram (ERD) SIG Kelautan & Garam
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Spesifikasi rancangan basis data terintegrasi: sentra garam, sentra biota lautan, katalog komoditas, transaksi penjualan antar-kota, telemetri buoy, dan sistem otentikasi.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs border border-slate-700 flex items-center gap-1.5 transition-colors">
+              <span>🖨️</span> <span>Cetak Dokumen ERD</span>
+            </button>
+            <button onclick="window.MarineDataTable.exportCSV()" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-colors">
+              <span>📥</span> <span>Ekspor Data Relasional</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Quick Stats Badges -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="glass-card p-3 rounded-xl border-l-4 border-l-cyan-400">
+            <span class="text-[11px] text-slate-400">Total Entitas Data</span>
+            <div class="text-xl font-black text-white font-mono mt-0.5">12 Tabel</div>
+            <div class="text-[10px] text-cyan-400 mt-1">Relasional & Geometris</div>
+          </div>
+          <div class="glass-card p-3 rounded-xl border-l-4 border-l-purple-500">
+            <span class="text-[11px] text-slate-400">Relasi & Kardinalitas</span>
+            <div class="text-xl font-black text-purple-300 font-mono mt-0.5">14 Relasi</div>
+            <div class="text-[10px] text-purple-400 mt-1">1:N, M:N (Pivot), 1:1</div>
+          </div>
+          <div class="glass-card p-3 rounded-xl border-l-4 border-l-amber-500">
+            <span class="text-[11px] text-slate-400">Kota Tujuan Logistik</span>
+            <div class="text-xl font-black text-amber-300 font-mono mt-0.5">11 Kota Hub</div>
+            <div class="text-[10px] text-amber-400 mt-1">Via Jembatan Suramadu</div>
+          </div>
+          <div class="glass-card p-3 rounded-xl border-l-4 border-l-emerald-500">
+            <span class="text-[11px] text-slate-400">Komoditas Bernilai Jual</span>
+            <div class="text-xl font-black text-emerald-300 font-mono mt-0.5">10 Produk</div>
+            <div class="text-[10px] text-emerald-400 mt-1">8 Biota Laut + 2 Garam</div>
+          </div>
+        </div>
+
+        <!-- VISUAL SCHEMA MAP (Interactive Conceptual Flow) -->
+        <div class="glass-card p-5 rounded-2xl border border-cyan-500/30 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <h3 class="font-bold text-sm text-white flex items-center gap-2">
+                <span>🗺️</span> <span>Peta Konseptual Relasi Antar-Modul (Visual ERD)</span>
+              </h3>
+              <p class="text-[11px] text-slate-400">Keterhubungan data dari hulu (pesisir/tambak) hingga hilir (penjualan/konsumen luar kota)</p>
+            </div>
+            <span class="text-[10px] text-slate-400 font-mono">Arsitektur SIG Kelautan v2.5</span>
+          </div>
+
+          <!-- Flowchart Visual Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
+            <!-- Box 1: Keamanan & User -->
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border-2 border-cyan-500/40 space-y-2">
+              <div class="flex items-center justify-between pb-1.5 border-b border-slate-800">
+                <span class="font-bold text-cyan-300">🔐 USER</span>
+                <span class="text-[9px] bg-cyan-950 px-1.5 py-0.5 rounded text-cyan-400">Master</span>
+              </div>
+              <ul class="text-[10px] text-slate-300 space-y-1 font-mono">
+                <li><b class="text-amber-400">PK</b> username</li>
+                <li>• password_hash</li>
+                <li>• full_name</li>
+                <li>• role (admin/nelayan/logistik)</li>
+                <li>• organization</li>
+              </ul>
+              <div class="text-[9px] text-cyan-400 bg-cyan-950/60 p-1 rounded text-center">
+                ↓ 1:N Menerbitkan
+              </div>
+            </div>
+
+            <!-- Box 2: Pergaraman -->
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border-2 border-blue-500/40 space-y-2">
+              <div class="flex items-center justify-between pb-1.5 border-b border-slate-800">
+                <span class="font-bold text-blue-300">🧂 SALT_CENTER</span>
+                <span class="text-[9px] bg-blue-950 px-1.5 py-0.5 rounded text-blue-400">Spasial</span>
+              </div>
+              <ul class="text-[10px] text-slate-300 space-y-1 font-mono">
+                <li><b class="text-amber-400">PK</b> code (SC-PMK-01)</li>
+                <li>• name, district, village</li>
+                <li>• latitude, longitude</li>
+                <li>• area_ha, annual_ton</li>
+                <li>• avg_nacl_pct, grade</li>
+                <li>• cultivation_method</li>
+              </ul>
+              <div class="text-[9px] text-blue-400 bg-blue-950/60 p-1 rounded text-center">
+                ↓ Relasi ke GGN & Zona
+              </div>
+            </div>
+
+            <!-- Box 3: Biota Lautan -->
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border-2 border-purple-500/40 space-y-2">
+              <div class="flex items-center justify-between pb-1.5 border-b border-slate-800">
+                <span class="font-bold text-purple-300">🦀 BIOTA_CENTER</span>
+                <span class="text-[9px] bg-purple-950 px-1.5 py-0.5 rounded text-purple-400">Spasial</span>
+              </div>
+              <ul class="text-[10px] text-slate-300 space-y-1 font-mono">
+                <li><b class="text-amber-400">PK</b> code (BIO-PMK-01)</li>
+                <li>• name, district</li>
+                <li>• coordinates [lat, lng]</li>
+                <li>• annual_yield_ton</li>
+                <li>• annual_rev_billion</li>
+                <li>• active_fishermen</li>
+              </ul>
+              <div class="text-[9px] text-purple-400 bg-purple-950/60 p-1 rounded text-center">
+                ↔ M:N via SENTRA_KOMODITAS
+              </div>
+            </div>
+
+            <!-- Box 4: Transaksi Penjualan -->
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border-2 border-amber-500/40 space-y-2">
+              <div class="flex items-center justify-between pb-1.5 border-b border-slate-800">
+                <span class="font-bold text-amber-300">🚚 SALES_ORDER</span>
+                <span class="text-[9px] bg-amber-950 px-1.5 py-0.5 rounded text-amber-400">Transaksi</span>
+              </div>
+              <ul class="text-[10px] text-slate-300 space-y-1 font-mono">
+                <li><b class="text-amber-400">PK</b> order_id (PMK-EXP)</li>
+                <li><b class="text-cyan-400">FK</b> user_username</li>
+                <li><b class="text-cyan-400">FK</b> commodity_id</li>
+                <li><b class="text-cyan-400">FK</b> destination_city_id</li>
+                <li>• weight_kg, freight_cost</li>
+                <li>• grand_total, net_profit</li>
+                <li>• transport_mode, status</li>
+              </ul>
+              <div class="text-[9px] text-amber-400 bg-amber-950/60 p-1 rounded text-center">
+                ↓ 1:N ke Checkpoint GPS
+              </div>
+            </div>
+
+            <!-- Box 5: Oseanografi & Buoy -->
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border-2 border-emerald-500/40 space-y-2">
+              <div class="flex items-center justify-between pb-1.5 border-b border-slate-800">
+                <span class="font-bold text-emerald-300">🌊 OCEAN_STATION</span>
+                <span class="text-[9px] bg-emerald-950 px-1.5 py-0.5 rounded text-emerald-400">Telemetri</span>
+              </div>
+              <ul class="text-[10px] text-slate-300 space-y-1 font-mono">
+                <li><b class="text-amber-400">PK</b> station_id (ST-PMK)</li>
+                <li>• station_name, water_body</li>
+                <li>• salinity_psu (34.8 PSU)</li>
+                <li>• temp_celsius, tide_m</li>
+                <li>• evaporation_rate_mm</li>
+                <li>• status (Operasional)</li>
+              </ul>
+              <div class="text-[9px] text-emerald-400 bg-emerald-950/60 p-1 rounded text-center">
+                → Kalibrasi Zona Salinitas
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DETAILED TABLE SCHEMAS (12 TABLES) -->
+        <div class="space-y-4">
+          <h3 class="font-bold text-base text-white flex items-center gap-2">
+            <span>📋</span> <span>Kamus Data & Spesifikasi Skema Tabel (Database Schema)</span>
+          </h3>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+            <!-- 1. USER -->
+            <div class="glass-card p-4 rounded-xl border border-slate-800 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-cyan-300 text-sm">1. Tabel USER (Akun Pengelola & Otentikasi)</span>
+                <span class="px-2 py-0.5 rounded text-[10px] bg-cyan-950 text-cyan-300 font-mono">Sistem Keamanan</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Menyimpan kredensial pengguna terdaftar (Name & Sandi) dan level hak akses pada sistem SIG.</p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-[11px]">
+                  <thead class="bg-slate-900 text-slate-400 border-b border-slate-800">
+                    <tr><th class="p-1.5">Kolom</th><th class="p-1.5">Tipe Data</th><th class="p-1.5">Kunci</th><th class="p-1.5">Keterangan</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-800 font-mono text-[10px]">
+                    <tr><td class="p-1.5 text-white">username</td><td class="p-1.5 text-cyan-300">VARCHAR(50)</td><td class="p-1.5 text-amber-400">PK</td><td class="p-1.5 text-slate-300">admin, nelayan, logistik</td></tr>
+                    <tr><td class="p-1.5 text-white">password_hash</td><td class="p-1.5 text-cyan-300">VARCHAR(255)</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">Kata sandi terenkripsi</td></tr>
+                    <tr><td class="p-1.5 text-white">full_name</td><td class="p-1.5 text-cyan-300">VARCHAR(100)</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">Nama lengkap personel</td></tr>
+                    <tr><td class="p-1.5 text-white">role</td><td class="p-1.5 text-cyan-300">ENUM</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">'admin', 'nelayan', 'logistik'</td></tr>
+                    <tr><td class="p-1.5 text-white">organization</td><td class="p-1.5 text-cyan-300">VARCHAR(100)</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">Dinas / Koperasi KUGAR / PT</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 2. SALT_CENTER -->
+            <div class="glass-card p-4 rounded-xl border border-slate-800 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-blue-300 text-sm">2. Tabel SALT_CENTER (Sentra Tambak Garam)</span>
+                <span class="px-2 py-0.5 rounded text-[10px] bg-blue-950 text-blue-300 font-mono">Spasial Poligon</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Atribut kawasan tambak garam eksisting dan potensi lahan baru (S1) di Kabupaten Pamekasan.</p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-[11px]">
+                  <thead class="bg-slate-900 text-slate-400 border-b border-slate-800">
+                    <tr><th class="p-1.5">Kolom</th><th class="p-1.5">Tipe Data</th><th class="p-1.5">Kunci</th><th class="p-1.5">Keterangan</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-800 font-mono text-[10px]">
+                    <tr><td class="p-1.5 text-white">code</td><td class="p-1.5 text-cyan-300">VARCHAR(20)</td><td class="p-1.5 text-amber-400">PK</td><td class="p-1.5 text-slate-300">SC-PMK-01 s/d SC-PMK-10</td></tr>
+                    <tr><td class="p-1.5 text-white">name</td><td class="p-1.5 text-cyan-300">VARCHAR(100)</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">Nama sentra tambak garam</td></tr>
+                    <tr><td class="p-1.5 text-white">district</td><td class="p-1.5 text-cyan-300">VARCHAR(50)</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">Pademawu, Galis, Tlanakan, dll</td></tr>
+                    <tr><td class="p-1.5 text-white">coordinates</td><td class="p-1.5 text-cyan-300">GEOMETRY(Point)</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">[Latitude, Longitude]</td></tr>
+                    <tr><td class="p-1.5 text-white">area_ha</td><td class="p-1.5 text-cyan-300">DECIMAL(8,2)</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">Luas areal tambak (Hektar)</td></tr>
+                    <tr><td class="p-1.5 text-white">annual_production_ton</td><td class="p-1.5 text-cyan-300">DECIMAL(10,2)</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">Tonase panen tahunan</td></tr>
+                    <tr><td class="p-1.5 text-white">grade</td><td class="p-1.5 text-cyan-300">ENUM</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">'K1', 'K2', 'K3' (Kadar NaCl)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 3. MARINE_BIOTA_CENTER -->
+            <div class="glass-card p-4 rounded-xl border border-slate-800 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-purple-300 text-sm">3. Tabel MARINE_BIOTA_CENTER (Sentra Biota Laut)</span>
+                <span class="px-2 py-0.5 rounded text-[10px] bg-purple-950 text-purple-300 font-mono">Spasial Point</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Pusat penangkapan dan budidaya udang, ikan, kepiting rajungan, dan kerang lorjuk di pesisir Pamekasan.</p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-[11px]">
+                  <thead class="bg-slate-900 text-slate-400 border-b border-slate-800">
+                    <tr><th class="p-1.5">Kolom</th><th class="p-1.5">Tipe Data</th><th class="p-1.5">Kunci</th><th class="p-1.5">Keterangan</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-800 font-mono text-[10px]">
+                    <tr><td class="p-1.5 text-white">code</td><td class="p-1.5 text-cyan-300">VARCHAR(20)</td><td class="p-1.5 text-amber-400">PK</td><td class="p-1.5 text-slate-300">BIO-PMK-01 s/d BIO-PMK-06</td></tr>
+                    <tr><td class="p-1.5 text-white">name</td><td class="p-1.5 text-cyan-300">VARCHAR(100)</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">Nama TPI / Sentra Budidaya</td></tr>
+                    <tr><td class="p-1.5 text-white">district</td><td class="p-1.5 text-cyan-300">VARCHAR(50)</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">Pademawu, Tlanakan, Pasean</td></tr>
+                    <tr><td class="p-1.5 text-white">annual_yield_ton</td><td class="p-1.5 text-cyan-300">DECIMAL(10,2)</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">Total hasil tangkap/panen (Ton)</td></tr>
+                    <tr><td class="p-1.5 text-white">annual_revenue_billion</td><td class="p-1.5 text-cyan-300">DECIMAL(10,2)</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">Omzet per tahun (Miliar Rp)</td></tr>
+                    <tr><td class="p-1.5 text-white">active_fishermen</td><td class="p-1.5 text-cyan-300">INT</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">Jumlah nelayan & ABK aktif</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 4. BIOTA_COMMODITY -->
+            <div class="glass-card p-4 rounded-xl border border-slate-800 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-emerald-300 text-sm">4. Tabel BIOTA_COMMODITY (Katalog Komoditas)</span>
+                <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-300 font-mono">Master Produk</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Daftar makhluk lautan dan garam yang memiliki nilai jual dan diekspedisikan ke luar kota.</p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-[11px]">
+                  <thead class="bg-slate-900 text-slate-400 border-b border-slate-800">
+                    <tr><th class="p-1.5">Kolom</th><th class="p-1.5">Tipe Data</th><th class="p-1.5">Kunci</th><th class="p-1.5">Keterangan</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-800 font-mono text-[10px]">
+                    <tr><td class="p-1.5 text-white">commodity_id</td><td class="p-1.5 text-cyan-300">VARCHAR(30)</td><td class="p-1.5 text-amber-400">PK</td><td class="p-1.5 text-slate-300">udang_vaname, rajungan, dll</td></tr>
+                    <tr><td class="p-1.5 text-white">name</td><td class="p-1.5 text-cyan-300">VARCHAR(100)</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">Nama dagang komoditas</td></tr>
+                    <tr><td class="p-1.5 text-white">scientific_name</td><td class="p-1.5 text-cyan-300">VARCHAR(100)</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">Nama latin taksonomi biologi</td></tr>
+                    <tr><td class="p-1.5 text-white">category</td><td class="p-1.5 text-cyan-300">VARCHAR(50)</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">Krustasea, Ikan, Moluska, dll</td></tr>
+                    <tr><td class="p-1.5 text-white">base_price_kg</td><td class="p-1.5 text-cyan-300">DECIMAL(12,2)</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">Harga dasar tingkat nelayan</td></tr>
+                    <tr><td class="p-1.5 text-white">shelf_life</td><td class="p-1.5 text-cyan-300">VARCHAR(50)</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">Ketahanan simpan pendingin</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 5. SALES_ORDER -->
+            <div class="glass-card p-4 rounded-xl border border-slate-800 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-amber-300 text-sm">5. Tabel SALES_ORDER (Pesanan & Pengiriman Luar Kota)</span>
+                <span class="px-2 py-0.5 rounded text-[10px] bg-amber-950 text-amber-300 font-mono">Transaksi Inti</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Pencatatan resi pesanan, ongkos kirim antarkota, margin laba, dan surat jalan (DO).</p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-[11px]">
+                  <thead class="bg-slate-900 text-slate-400 border-b border-slate-800">
+                    <tr><th class="p-1.5">Kolom</th><th class="p-1.5">Tipe Data</th><th class="p-1.5">Kunci</th><th class="p-1.5">Keterangan</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-800 font-mono text-[10px]">
+                    <tr><td class="p-1.5 text-white">order_id</td><td class="p-1.5 text-cyan-300">VARCHAR(30)</td><td class="p-1.5 text-amber-400">PK</td><td class="p-1.5 text-slate-300">PMK-EXP-8801 s/d 8805</td></tr>
+                    <tr><td class="p-1.5 text-white">user_username</td><td class="p-1.5 text-cyan-300">VARCHAR(50)</td><td class="p-1.5 text-cyan-400">FK</td><td class="p-1.5 text-slate-300">Pembuat order (USER)</td></tr>
+                    <tr><td class="p-1.5 text-white">commodity_id</td><td class="p-1.5 text-cyan-300">VARCHAR(30)</td><td class="p-1.5 text-cyan-400">FK</td><td class="p-1.5 text-slate-300">Komoditas yang dibeli</td></tr>
+                    <tr><td class="p-1.5 text-white">destination_city_id</td><td class="p-1.5 text-cyan-300">VARCHAR(20)</td><td class="p-1.5 text-cyan-400">FK</td><td class="p-1.5 text-slate-300">Kota tujuan pengiriman</td></tr>
+                    <tr><td class="p-1.5 text-white">weight_kg</td><td class="p-1.5 text-cyan-300">DECIMAL(10,2)</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">Berat muatan komoditas</td></tr>
+                    <tr><td class="p-1.5 text-white">freight_cost</td><td class="p-1.5 text-cyan-300">DECIMAL(12,2)</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">Ongkos kirim ekspedisi</td></tr>
+                    <tr><td class="p-1.5 text-white">grand_total</td><td class="p-1.5 text-cyan-300">DECIMAL(14,2)</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">Total tagihan invoice</td></tr>
+                    <tr><td class="p-1.5 text-white">status</td><td class="p-1.5 text-cyan-300">VARCHAR(50)</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">Dalam Perjalanan / Tiba</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 6. DESTINATION_CITY -->
+            <div class="glass-card p-4 rounded-xl border border-slate-800 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-rose-300 text-sm">6. Tabel DESTINATION_CITY (Kota Tujuan Ekspedisi)</span>
+                <span class="px-2 py-0.5 rounded text-[10px] bg-rose-950 text-rose-300 font-mono">Master Rute</span>
+              </div>
+              <p class="text-[11px] text-slate-400">11 Kota tujuan ekspedisi antarkota/antarpulau, jarak tempuh km dari Pamekasan, dan tarif dasar.</p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-[11px]">
+                  <thead class="bg-slate-900 text-slate-400 border-b border-slate-800">
+                    <tr><th class="p-1.5">Kolom</th><th class="p-1.5">Tipe Data</th><th class="p-1.5">Kunci</th><th class="p-1.5">Keterangan</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-800 font-mono text-[10px]">
+                    <tr><td class="p-1.5 text-white">city_id</td><td class="p-1.5 text-cyan-300">VARCHAR(20)</td><td class="p-1.5 text-amber-400">PK</td><td class="p-1.5 text-slate-300">surabaya, malang, jakarta dll</td></tr>
+                    <tr><td class="p-1.5 text-white">city_name</td><td class="p-1.5 text-cyan-300">VARCHAR(100)</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">Nama kota & provinsi</td></tr>
+                    <tr><td class="p-1.5 text-white">distance_km</td><td class="p-1.5 text-cyan-300">DECIMAL(8,2)</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">Jarak tempuh via Suramadu</td></tr>
+                    <tr><td class="p-1.5 text-white">freight_rate_per_kg</td><td class="p-1.5 text-cyan-300">DECIMAL(10,2)</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">Tarif per kg armada cold chain</td></tr>
+                    <tr><td class="p-1.5 text-white">base_transit_hours</td><td class="p-1.5 text-cyan-300">DECIMAL(6,2)</td><td class="p-1.5">-</td><td class="p-1.5 text-slate-300">Estimasi waktu tempuh (Jam)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL: DETAIL SENTRA GARAM -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-2xl rounded-2xl shadow-2xl p-6 border border-cyan-500/30 max-h-[90vh] overflow-y-auto" id="detail-modal-content">
+      <!-- Diisi oleh js/datatable.js -->
+    </div>
+  </div>
+
+  <!-- MODAL: TAMBAH DATA SENTRA BARU -->
+  <div id="add-center-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-lg rounded-2xl shadow-2xl p-6 border border-cyan-500/30">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span>➕</span> Tambah Kawasan / Sentra Tambak Garam Baru
+        </h3>
+        <button id="btn-close-add-modal" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <form id="form-add-center" class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 mb-1">Nama Kawasan / Tambak Garam</label>
+          <input type="text" id="new-name" required placeholder="Contoh: Sentra Tambak Garam Majungan Baru" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-cyan-400">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 mb-1">Kecamatan / Kabupaten</label>
+            <input type="text" id="new-regency" required value="Pademawu, Pamekasan" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-cyan-400">
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">Provinsi</label>
+            <input type="text" id="new-province" required value="Jawa Timur" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-cyan-400">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 mb-1">Wilayah Pesisir</label>
+            <select id="new-region-group" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-cyan-400">
+              <option value="Pamekasan Selatan">Pamekasan Selatan (Selat Madura)</option>
+              <option value="Pamekasan Utara">Pamekasan Utara (Laut Jawa)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">Metode Budidaya</label>
+            <select id="new-method" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-cyan-400">
+              <option value="Geomembran HDPE">Geomembran HDPE</option>
+              <option value="Rumah Prisma (Tunnel)">Rumah Prisma (Tunnel)</option>
+              <option value="Tradisional Tanah">Tradisional Tanah</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-slate-300 mb-1">Luas Lahan (Ha)</label>
+            <input type="number" id="new-area" required value="100" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:outline-none focus:border-cyan-400">
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">Produksi (Ton/Th)</label>
+            <input type="number" id="new-prod" required value="12000" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:outline-none focus:border-cyan-400">
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">Kadar NaCl (%)</label>
+            <input type="number" id="new-nacl" required value="96.8" step="0.1" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:outline-none focus:border-cyan-400">
+          </div>
+        </div>
+
+        <!-- Coordinates Inputs -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-slate-300">Koordinat Titik Lokasi Pesisir Pamekasan</label>
+            <button type="button" id="btn-pick-coord" class="text-cyan-400 hover:text-cyan-300 font-semibold text-[11px] flex items-center gap-1">
+              <span>📍</span> <span>Pilih Titik di Peta</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <input type="number" id="new-lat" step="any" required placeholder="Latitude (contoh: -7.215)" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:outline-none focus:border-cyan-400">
+            <input type="number" id="new-lng" step="any" required placeholder="Longitude (contoh: 113.540)" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:outline-none focus:border-cyan-400">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-300 mb-1">Kelompok Tani / Koperasi (KUGAR)</label>
+          <input type="text" id="new-operator" placeholder="Contoh: KUGAR Pesisir Mandiri Pamekasan" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-cyan-400">
+        </div>
+
+        <div class="pt-3 border-t border-slate-800 flex justify-end gap-2">
+          <button type="button" id="btn-cancel-add-modal" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg transition-colors">
+            Batal
+          </button>
+          <button type="submit" class="px-4 py-2 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold rounded-lg transition-all shadow-md shadow-cyan-600/30">
+            Simpan Sentra
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SURAT JALAN & INVOICE RESMI (DELIVERY ORDER) -->
+  <div id="sales-invoice-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm overflow-y-auto">
+    <div class="glass-panel w-full max-w-3xl rounded-2xl shadow-2xl p-4 md:p-6 border border-cyan-500/40 max-h-[92vh] overflow-y-auto" id="sales-invoice-modal-content">
+      <!-- Diisi secara dinamis oleh js/sales.js -->
+    </div>
+  </div>
+
+  <!-- MODAL: LOGIN PENGGUNA (NAME & SANDI) -->
+  <div id="login-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-md rounded-2xl shadow-2xl p-6 border border-cyan-500/40">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-cyan-600/30 text-cyan-300 flex items-center justify-center text-lg border border-cyan-500/30">
+            🔐
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white">Login Akun Kelautan Pamekasan</h3>
+            <p class="text-[10px] text-slate-400">Autentikasi Pengelola & Nelayan</p>
+          </div>
+        </div>
+        <button id="btn-close-login-modal" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <!-- Pesan Alasan Login -->
+      <div id="login-modal-message" class="p-2.5 rounded-lg bg-cyan-950/60 border border-cyan-500/30 text-[11px] text-cyan-200 mb-4 leading-relaxed">
+        Silakan masukkan Name (Nama Pengguna) dan Sandi (Kata Sandi) untuk mengakses fitur kelautan & transaksi ekspedisi.
+      </div>
+
+      <!-- Pesan Error Login -->
+      <div id="login-modal-error" class="hidden p-2.5 rounded-lg bg-rose-950/80 border border-rose-500/40 text-[11px] text-rose-200 mb-4">
+      </div>
+
+      <form id="form-login" class="space-y-3.5 text-xs">
+        <div>
+          <label class="block text-slate-300 mb-1 font-medium">Name (Nama Pengguna / Username)</label>
+          <div class="relative">
+            <input type="text" id="login-username" required placeholder="Contoh: admin, nelayan, logistik" class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-8 pr-3 py-2 text-white focus:outline-none focus:border-cyan-400 text-xs">
+            <span class="absolute left-2.5 top-2 text-slate-500">👤</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-300 mb-1 font-medium">Sandi (Kata Sandi / Password)</label>
+          <div class="relative">
+            <input type="password" id="login-password" required placeholder="Masukkan kata sandi..." class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-8 pr-3 py-2 text-white focus:outline-none focus:border-cyan-400 text-xs font-mono">
+            <span class="absolute left-2.5 top-2 text-slate-500">🔑</span>
+          </div>
+        </div>
+
+        <!-- Tombol Cepat Akun Preset -->
+        <div class="p-2.5 bg-slate-900/60 rounded-lg border border-slate-800 space-y-1.5 text-[10px]">
+          <span class="text-slate-400 font-semibold block">Pilih Akun Cepat (Klik untuk Otomatis Isi):</span>
+          <div class="grid grid-cols-3 gap-1.5 font-sans">
+            <button type="button" onclick="window.MarineAuth.fillPresetLogin('admin')" class="py-1 px-1.5 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 truncate text-center">
+              👔 Admin Dinas
+            </button>
+            <button type="button" onclick="window.MarineAuth.fillPresetLogin('nelayan')" class="py-1 px-1.5 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 truncate text-center">
+              ⚓ Koperasi Nelayan
+            </button>
+            <button type="button" onclick="window.MarineAuth.fillPresetLogin('logistik')" class="py-1 px-1.5 rounded bg-slate-800 hover:bg-slate-700 text-purple-300 border border-slate-700 truncate text-center">
+              🚚 Dispatcher Logistik
+            </button>
+          </div>
+          <p class="text-[9px] text-slate-500 italic mt-1 text-center">
+            Akun bawaan: admin (pamekasan2026) | nelayan (madura123) | logistik (suramadu2026)
+          </p>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" id="btn-cancel-login-modal" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs transition-colors">
+            Batal
+          </button>
+          <button type="submit" class="px-5 py-2 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold rounded-lg text-xs shadow-md shadow-cyan-600/30 transition-all">
+            Masuk ke Sistem
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- APPLICATION JAVASCRIPTS -->
+  <script src="js/data.js?v=2.7"></script>
+  <script src="js/calculator.js?v=2.7"></script>
+  <script src="js/measurement.js?v=2.7"></script>
+  <script src="js/map.js?v=2.7"></script>
+  <script src="js/analytics.js?v=2.7"></script>
+  <script src="js/datatable.js?v=2.7"></script>
+  <script src="js/auth.js?v=2.7"></script>
+  <script src="js/sales.js?v=2.7"></script>
+  <script src="js/app.js?v=2.7"></script>
+</body>
+</html>

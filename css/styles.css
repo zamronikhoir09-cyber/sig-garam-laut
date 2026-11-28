@@ -1,0 +1,177 @@
+/* 
+ * MARINE & SALT MANAGEMENT GIS - Custom Oceanic Glassmorphic Styles
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
+
+:root {
+  --marine-dark: #070d17;
+  --marine-card: #0b1528;
+  --marine-cyan: #06b6d4;
+  --marine-emerald: #10b981;
+  --marine-amber: #f59e0b;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: var(--marine-dark);
+  color: #f1f5f9;
+  overflow-x: hidden;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0b1322;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #0284c7;
+}
+
+/* Glassmorphism Classes */
+.glass-panel {
+  background: rgba(11, 21, 40, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(56, 189, 248, 0.15);
+}
+
+.glass-card {
+  background: rgba(15, 27, 49, 0.7);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Tab Navigation Buttons */
+.nav-tab-btn {
+  position: relative;
+  transition: all 0.2s ease;
+  color: #94a3b8;
+}
+.nav-tab-btn:hover {
+  color: #38bdf8;
+}
+.nav-tab-btn.active-nav-tab {
+  color: #38bdf8;
+  background: rgba(14, 165, 233, 0.15);
+}
+.nav-tab-btn.active-nav-tab::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #38bdf8;
+  box-shadow: 0 0 10px #38bdf8;
+}
+
+/* Basemap Active Button */
+.basemap-btn.active-basemap {
+  background: rgba(6, 182, 212, 0.25);
+  border-color: #06b6d4;
+  color: #38bdf8;
+}
+
+/* Leaflet Overrides */
+.leaflet-container {
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  background-color: #070d17 !important;
+}
+
+.leaflet-popup-content-wrapper {
+  background: rgba(11, 21, 40, 0.95) !important;
+  backdrop-filter: blur(12px) !important;
+  color: #f1f5f9 !important;
+  border: 1px solid rgba(56, 189, 248, 0.3) !important;
+  border-radius: 10px !important;
+  padding: 0 !important;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5) !important;
+}
+
+.leaflet-popup-content {
+  margin: 12px !important;
+  line-height: 1.4 !important;
+}
+
+.leaflet-popup-tip {
+  background: rgba(11, 21, 40, 0.95) !important;
+  border: 1px solid rgba(56, 189, 248, 0.3) !important;
+}
+
+.leaflet-popup-close-button {
+  color: #94a3b8 !important;
+  padding: 6px !important;
+}
+.leaflet-popup-close-button:hover {
+  color: #38bdf8 !important;
+}
+
+/* Custom Marker Tooltips */
+.custom-measure-tooltip {
+  pointer-events: none;
+}
+
+/* Ocean Wave & Pulse Animations */
+@keyframes saltGlow {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(6, 182, 212, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(6, 182, 212, 0.8);
+  }
+}
+
+.salt-pin-wrapper:hover .relative {
+  animation: saltGlow 1.5s infinite;
+}
+
+/* Print Optimization */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  header, #map-controls-panel, .no-print, button {
+    display: none !important;
+  }
+  .glass-panel, .glass-card {
+    background: transparent !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+  }
+  #salt-data-tbody td, th {
+    color: #0f172a !important;
+  }
+  #sales-invoice-modal {
+    position: static !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+  #sales-invoice-modal-content {
+    max-height: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: #ffffff !important;
+  }
+  .printable-document {
+    color: #0f172a !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
