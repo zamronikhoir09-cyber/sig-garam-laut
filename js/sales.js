@@ -74,45 +74,64 @@ window.MarineSales = {
       }
     ];
 
+    const productImages = {
+      udang_vaname: "https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?auto=format&fit=crop&w=400&q=80",
+      rajungan: "https://images.unsplash.com/photo-1559742811-822873691df8?auto=format&fit=crop&w=400&q=80",
+      kerapu_cantang: "https://images.unsplash.com/photo-1534482421-64566f976cfa?auto=format&fit=crop&w=400&q=80",
+      cumi_serit: "https://images.unsplash.com/photo-1606851094655-b2593a9af63f?auto=format&fit=crop&w=400&q=80",
+      lorjuk_madura: "https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=400&q=80",
+      tongkol_cakalang: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=400&q=80",
+      lobster_mutiara: "https://images.unsplash.com/photo-1625937286074-9ca519d5d9df?auto=format&fit=crop&w=400&q=80",
+      rumput_laut: "https://images.unsplash.com/photo-1544551763-77ef2d0cfc6c?auto=format&fit=crop&w=400&q=80",
+      garam_k1: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=400&q=80",
+      garam_k2: "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=400&q=80"
+    };
+
     let html = '';
     products.forEach(p => {
+      const imgUrl = productImages[p.id] || "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=400&q=80";
       html += `
-        <div class="glass-card rounded-xl p-3.5 border border-cyan-500/20 hover:border-cyan-400 transition-all flex flex-col justify-between group">
+        <div class="glass-card rounded-xl overflow-hidden border border-cyan-500/20 hover:border-cyan-400 transition-all flex flex-col justify-between group shadow-lg">
           <div>
-            <div class="flex items-start justify-between gap-2 mb-2">
-              <div class="flex items-center gap-2">
-                <span class="text-2xl p-1.5 rounded-lg bg-slate-900 border border-slate-700">${p.icon}</span>
-                <div>
-                  <h4 class="font-bold text-white text-xs group-hover:text-cyan-300 transition-colors">${p.shortName || p.name}</h4>
-                  <span class="text-[10px] text-slate-400">${p.category}</span>
-                </div>
-              </div>
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-950 text-cyan-300 border border-cyan-500/30">
+            <!-- Real Product Photo Header -->
+            <div class="relative h-28 w-full overflow-hidden bg-slate-900">
+              <img src="${imgUrl}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent"></div>
+              <span class="absolute top-2 left-2 text-xl p-1 rounded-lg bg-slate-950/70 border border-slate-700/60 backdrop-blur-sm shadow">${p.icon}</span>
+              <span class="absolute top-2 right-2 px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-950/90 text-cyan-300 border border-cyan-500/40 backdrop-blur-sm shadow">
                 ${p.grade.split(' ')[0]}
               </span>
+              <div class="absolute bottom-1.5 left-2 right-2">
+                <h4 class="font-bold text-white text-xs group-hover:text-cyan-300 transition-colors drop-shadow truncate">${p.shortName || p.name}</h4>
+                <span class="text-[10px] text-cyan-200 drop-shadow">${p.category}</span>
+              </div>
             </div>
             
-            <p class="text-[11px] text-slate-300 line-clamp-2 mb-2 leading-relaxed">${p.description}</p>
-            
-            <div class="space-y-1 text-[10px] bg-slate-950/60 p-2 rounded border border-slate-800/80 mb-3 font-mono">
-              <div class="flex justify-between text-slate-300">
-                <span>Harga Dasar Pamekasan:</span>
-                <strong class="text-emerald-400">Rp ${Number(p.pricePerKg).toLocaleString('id-ID')}/kg</strong>
-              </div>
-              <div class="flex justify-between text-slate-400">
-                <span>Asal Sentra:</span>
-                <span class="text-slate-200 truncate max-w-[150px]">${p.originCenter}</span>
-              </div>
-              <div class="flex justify-between text-slate-400">
-                <span>Tujuan Favorit:</span>
-                <span class="text-cyan-300 truncate max-w-[150px]">${p.destinationPref}</span>
+            <div class="p-3">
+              <p class="text-[11px] text-slate-300 line-clamp-2 mb-2 leading-relaxed">${p.description}</p>
+              
+              <div class="space-y-1 text-[10px] bg-slate-950/60 p-2 rounded border border-slate-800/80 mb-2 font-mono">
+                <div class="flex justify-between text-slate-300">
+                  <span>Harga Dasar:</span>
+                  <strong class="text-emerald-400 font-bold">Rp ${Number(p.pricePerKg).toLocaleString('id-ID')}/kg</strong>
+                </div>
+                <div class="flex justify-between text-slate-400">
+                  <span>Asal Sentra:</span>
+                  <span class="text-slate-200 truncate max-w-[150px]">${p.originCenter}</span>
+                </div>
+                <div class="flex justify-between text-slate-400">
+                  <span>Tujuan Favorit:</span>
+                  <span class="text-cyan-300 truncate max-w-[150px]">${p.destinationPref}</span>
+                </div>
               </div>
             </div>
           </div>
 
-          <button onclick="window.MarineSales.selectProductForSale('${p.id}')" class="w-full py-1.5 px-3 rounded-lg bg-gradient-to-r from-cyan-600/80 to-blue-600/80 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all">
-            <span>🛒</span> <span>Pilih untuk Dijual & Kirim</span>
-          </button>
+          <div class="p-3 pt-0">
+            <button onclick="window.MarineSales.selectProductForSale('${p.id}')" class="w-full py-1.5 px-3 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-cyan-600/30 transition-all">
+              <span>🛒</span> <span>Pilih untuk Dijual & Kirim</span>
+            </button>
+          </div>
         </div>
       `;
     });

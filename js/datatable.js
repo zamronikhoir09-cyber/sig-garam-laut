@@ -290,20 +290,28 @@ window.MarineDataTable = {
     const content = document.getElementById('detail-modal-content');
     if (!modal || !content) return;
 
+    const biotaBanner = "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80";
+
     content.innerHTML = `
       <div class="space-y-4">
-        <div class="flex items-start justify-between border-b border-emerald-500/30 pb-3">
-          <div>
-            <div class="flex items-center gap-2 mb-1">
-              <span class="text-2xl">${item.icon || '🐟'}</span>
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-500/40 uppercase">Sentra Hasil & Biota Laut</span>
-              <span class="font-mono text-xs text-slate-400">#${item.code}</span>
+        <!-- Photo Banner Sentra Biota Asli -->
+        <div class="relative h-32 w-full rounded-xl overflow-hidden border border-emerald-500/30 shadow-lg">
+          <img src="${biotaBanner}" alt="${item.name}" class="w-full h-full object-cover">
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
+          <div class="absolute bottom-2.5 left-3 right-3 flex items-end justify-between">
+            <div>
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="text-xl p-0.5 rounded bg-slate-950/80 border border-slate-700">${item.icon || '🐟'}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950/90 text-emerald-300 border border-emerald-500/40 uppercase backdrop-blur-sm shadow">Sentra Hasil & Biota Laut</span>
+                <span class="font-mono text-xs text-slate-300">#${item.code}</span>
+              </div>
+              <h3 class="text-lg font-black text-white drop-shadow">${item.name}</h3>
             </div>
-            <h3 class="text-lg font-bold text-white">${item.name}</h3>
-            <p class="text-xs text-slate-400">${item.subDistrict}, Kab. ${item.regency}</p>
+            <button onclick="document.getElementById('detail-modal').classList.add('hidden')" class="text-slate-300 hover:text-white bg-slate-900/80 px-2 py-1 rounded-lg text-xs backdrop-blur-sm border border-slate-700">✕</button>
           </div>
-          <button onclick="document.getElementById('detail-modal').classList.add('hidden')" class="text-slate-400 hover:text-white p-1 text-lg">✕</button>
         </div>
+
+        <p class="text-xs text-slate-400">${item.subDistrict}, Kab. ${item.regency}</p>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div class="p-3 rounded-lg bg-slate-900 border border-slate-800">
@@ -393,16 +401,24 @@ window.MarineDataTable = {
     const content = document.getElementById('detail-modal-content');
     if (!modal || !content) return;
 
+    const bannerImg = item.isPotentialZone ? "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80" : "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=800&q=80";
+
     content.innerHTML = `
       <div class="space-y-4">
-        <div class="flex items-start justify-between border-b border-cyan-500/20 pb-3">
-          <div>
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${item.isPotentialZone ? 'bg-amber-950 text-amber-300 border border-amber-500/30' : 'bg-cyan-950 text-cyan-300 border border-cyan-500/30'}">${item.code} &bull; ${item.grade}</span>
-            <h2 class="text-xl font-black text-white mt-1">${item.name}</h2>
-            <p class="text-xs text-slate-400">${item.subDistrict || item.regency}, Kab. ${item.regency}, Prov. ${item.province} (${item.island})</p>
+        <!-- Photo Banner Asli -->
+        <div class="relative h-32 w-full rounded-xl overflow-hidden border border-cyan-500/30 shadow-lg">
+          <img src="${bannerImg}" alt="${item.name}" class="w-full h-full object-cover">
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
+          <div class="absolute bottom-2.5 left-3 right-3 flex items-end justify-between">
+            <div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${item.isPotentialZone ? 'bg-amber-950/90 text-amber-300 border border-amber-500/40' : 'bg-cyan-950/90 text-cyan-300 border border-cyan-500/40'} backdrop-blur-sm shadow">${item.code} &bull; ${item.grade}</span>
+              <h2 class="text-lg font-black text-white mt-1 drop-shadow">${item.name}</h2>
+            </div>
+            <button onclick="document.getElementById('detail-modal').classList.add('hidden')" class="text-slate-300 hover:text-white bg-slate-900/80 px-2 py-1 rounded-lg text-xs backdrop-blur-sm border border-slate-700">✕</button>
           </div>
-          <button onclick="document.getElementById('detail-modal').classList.add('hidden')" class="text-slate-400 hover:text-white text-lg">✕</button>
         </div>
+
+        <p class="text-xs text-slate-400">${item.subDistrict || item.regency}, Kab. ${item.regency}, Prov. ${item.province} (${item.island})</p>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div class="p-2.5 bg-slate-900 rounded-lg border border-slate-800">
